@@ -15,7 +15,7 @@ export const roadmapSchema = z.object({
           .array(
             z.object({
               title: z.string().describe("Short, actionable task"),
-              resource: z.string().describe("Resource mentioned for this task; empty if none"),
+              resource: z.string().describe("Resource name and URL in Markdown link format [Name](URL) if a link is present; use the resource name alone only when no URL is available; empty if none"),
             })
           )
           .max(8),
@@ -38,9 +38,47 @@ export const extractRoadmap = async (content) => {
 }
 
 export const extractRoadmapWithModel = async (llm, content) => {
-  const structured = llm.withStructuredOutput(roadmapSchema)
-  return structured.invoke([
-    new SystemMessage(SYSTEM_PROMPT),
-    new HumanMessage(content),
-  ])
+  try {
+    const structured = llm.withStructuredOutput(roadmapSchema)
+    return await structured.invoke([
+      new SystemMessage(SYSTEM_PROMPT),
+      new HumanMessage(content),
+    ])
+  } catch (structuredError) {
+    const response = await llm.invoke([
+      new SystemMessage(`${SYSTEM_PROMPT}
+
+Return only valid JSON matching this shape:
+{
+  "title": "Roadmap title",
+  "phases": [
+    {
+      "title": "Phase title",
+      "timeframe": "0-1 month",
+      "goal": "Phase goal",
+      "tasks": [
+        { "title": "Task title", "resource": "[Resource name](https://example.com)" }
+      ]
+    }
+  ]
+}`),
+      new HumanMessage(content),
+    ])
+
+    const text = typeof response.content === "string"
+      ? response.content
+      : response.content.map((part) => part.text ?? "").join("")
+    const jsonText = text
+      .trim()
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/, "")
+
+    try {
+      return roadmapSchema.parse(JSON.parse(jsonText))
+    } catch (jsonError) {
+      const error = new Error("Roadmap extraction returned invalid output")
+      error.cause = { structuredError, jsonError }
+      throw error
+    }
+  }
 }

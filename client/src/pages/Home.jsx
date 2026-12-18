@@ -271,7 +271,7 @@ export default function Home() {
       <footer className="bg-[#101a22] py-[20px] text-[#dbe4ea]">
         <div className="  mx-auto  w-[92%] max-w-[1120px]">
           <div className="flex items-center gap-4 ">
-            <img src="./favicon.png " alt="footer-png" className='w-14 h-14 object-cover ' />
+            <img src="./favicon.png" alt="footer-png" className='w-14 h-14 object-cover ' />
             <b>SkillScape</b>
           </div>
           <div className="flex items-center justify-between">

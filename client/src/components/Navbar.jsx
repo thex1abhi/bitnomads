@@ -2,11 +2,12 @@
 
 import React from "react";
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { getUser, logout } from "../features/auth";
 import { useRef } from "react";
 import { useEffect } from "react";
 import { toast } from "react-toastify";
+import { FiMenu, FiX } from "react-icons/fi";
 
 
 function AuthButton({ user, onLogout }) {
@@ -80,13 +81,20 @@ function AuthButton({ user, onLogout }) {
 }
 
 function Navbar() {
-
     const [user, setUser] = useState(getUser);
+    const [mobileOpen, setMobileOpen] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
+    const navLinkClass = ({ isActive }) =>
+        `rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+            isActive
+                ? "bg-accent text-white"
+                : "text-muted hover:bg-white hover:text-ink"
+        }`;
 
     useEffect(() => {
         setUser(getUser());
+        setMobileOpen(false);
     }, [location.pathname]);
 
     const handleLogout = () => {
@@ -96,22 +104,41 @@ function Navbar() {
         setUser(null);
     };
     return (
-        <header className="sticky top-0 z-10 flex h-[72px] items-center justify-between border-b border-line bg-paper px-4 sm:px-10 lg:px-16">
-            <Link to="/" className="font-display text-2xl font-extrabold tracking-tight">SkillScape</Link>
-            <nav className="hidden gap-7 font-medium text-muted md:flex">
-                <button 
-                onClick={()=>navigate("/chat")}
-                className="cursor-pointer hover:text-ink ">
-           Chat
-                </button>
-              <button 
-                onClick={()=>navigate("/dashboard")}
-                className="cursor-pointer hover:text-ink ">
-           Dashboard
-                </button>
-                <a href="#trendingjobs" className="hover:text-ink">Trending Jobs </a>
-            </nav>
-            <AuthButton className="cursor-pointer" user={user} onLogout={handleLogout} />
+        <header className="relative sticky top-0 z-10 h-[72px] border-b border-line bg-paper/95 backdrop-blur">
+            <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between px-4 sm:px-10 lg:px-12">
+                <Link to="/" className="font-display text-xl font-extrabold tracking-tight sm:text-2xl">
+                    SkillScape
+                </Link>
+                <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+                    <NavLink to="/" end className={navLinkClass}>Home</NavLink>
+                    <NavLink to="/chat" className={navLinkClass}>Chat</NavLink>
+                    <NavLink to="/dashboard" className={navLinkClass}>Dashboard</NavLink>
+                </nav>
+                <div className="flex items-center gap-2">
+                    <AuthButton className="cursor-pointer" user={user} onLogout={handleLogout} />
+                    <button
+                        type="button"
+                        onClick={() => setMobileOpen((open) => !open)}
+                        className="grid h-10 w-10 place-items-center rounded-lg border border-line bg-white text-ink md:hidden"
+                        aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+                        aria-expanded={mobileOpen}
+                        aria-controls="mobile-navigation"
+                    >
+                        {mobileOpen ? <FiX size={20} /> : <FiMenu size={20} />}
+                    </button>
+                </div>
+            </div>
+            {mobileOpen && (
+                <nav
+                    id="mobile-navigation"
+                    className="absolute left-4 right-4 top-[64px] z-20 flex flex-col gap-1 rounded-xl border border-line bg-white p-2 shadow-lg md:hidden"
+                    aria-label="Mobile navigation"
+                >
+                    <NavLink to="/" end className={navLinkClass}>Home</NavLink>
+                    <NavLink to="/chat" className={navLinkClass}>Chat</NavLink>
+                    <NavLink to="/dashboard" className={navLinkClass}>Dashboard</NavLink>
+                </nav>
+            )}
         </header>
     )
 }

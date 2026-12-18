@@ -25,6 +25,8 @@ export const getModel = async (agent) => {
     switch (agent) {
         case "chat":
             return groq;
+        case "roadmap":
+            return groq;
         case "pdf":
             return gemini;
         case "image":
