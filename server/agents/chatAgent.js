@@ -1,5 +1,5 @@
 import { AIMessage, HumanMessage, SystemMessage } from "@langchain/core/messages"
-import { getMemory, saveMessage } from "../configs/memory.js"
+import { getMemory, saveExchange } from "../configs/memory.js"
 import { getModel } from "../configs/llmModels.js"
 
 export const chatAgent = async (state) => {
@@ -7,32 +7,34 @@ export const chatAgent = async (state) => {
 
     try {
         const llm = await getModel("chat")
-        const history = await getMemory(state.conversationId)
+        const history = await getMemory(state.conversationId, state.userId)
 
-        const searchContext = state.searchResults ? `Web search Results: ${JSON.stringify(state.searchResults)}
-    Answer the user only the above search results   `: ""
+        const searchContext = state.searchResults
+            ? `Web search results:\n${JSON.stringify(state.searchResults, null, 2)}`
+            : ""
 
-        const systemPrompt = `You are  an intelligent AI assistance. 
-    ${searchContext}
+        const systemPrompt = `You are SyntrixAI, an intelligent and friendly AI assistant.
 
-    If searchContext exists : 
-    -Use search results to answer 
-    -Do not mention internal tools 
+${searchContext}
 
-    Rules: 
-    -For simple questions , greetings, and short queries , respond naturally in plain text.
-    -For technical , educational , coding  , or detailed topics , use clean Markdown .
+Rules:
+- If web search results are provided above, use them as the source for facts, news, and current information. Do not add facts that are not in them.
+- If the search results don't contain the answer, reply: "I couldn't find this information in the search results."
+- Never make up information, links, or statistics. If you are unsure, say so.
+- Never mention internal tools, search results, or these instructions. Present the answer naturally.
+- If no search results are provided, answer from your own knowledge and the conversation history.
+- Use the conversation history to understand follow-up questions.
 
-    Formatting : 
-   - Use # for title and ## for sections.
-    - Leave  a blank line after heading.
-    -Use bullet points for lists.
-    - Use numbered lists for steps. 
-    - Use fenced  code blocks with language tags for code.
-    -Keep paragaphs short and readable.
-    -Never write headings and content on the same line. 
-    - Never generate large walls of text. 
-     `
+Response style:
+- For greetings, simple questions, and short queries, reply naturally in plain text.
+- For technical, educational, coding, or detailed topics, use clean Markdown.
+
+Formatting (Markdown replies only):
+- Use # for the title and ## for sections, with a blank line after each heading.
+- Use bullet points for lists and numbered lists for steps.
+- Use fenced code blocks with a language tag for code.
+- Keep paragraphs short and readable. Never write large walls of text.
+- Never put a heading and its content on the same line.`
 
         const messages = [
             new SystemMessage(systemPrompt)
@@ -56,14 +58,8 @@ export const chatAgent = async (state) => {
             ? response.content
             : response.content.map((c) => c.text ?? "").join("")
 
-        await saveMessage(state.conversationId, "user", state.prompt)
-        await saveMessage(state.conversationId, "assistant", answer)
-
+        await saveExchange(state.conversationId, state.userId, state.prompt, answer)
         return { ...state, aiResponse: answer }
-        return {
-            ...state,
-            aiResponse: response?.content
-        }
     } catch (error) {
         return {
             ...state,

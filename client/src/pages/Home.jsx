@@ -120,12 +120,14 @@ export default function Home() {
             for, and turns the gaps into a learning plan you can follow.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#try" className="rounded-lg bg-accent px-5 py-2.5 font-semibold text-white hover:brightness-110">
-              Try the skill check
-            </a>
-            <a href="#how" className="rounded-lg border border-line px-5 py-2.5 font-semibold hover:bg-white">
-              See how it works
-            </a>
+            <Link
+            to="/chat"
+            className="rounded-lg bg-accent px-5 py-2.5 font-semibold text-white hover:brightness-110">
+             Analyze your Resume
+            </Link>
+            <Link to="/chat" className="rounded-lg border border-line px-5 py-2.5 font-semibold hover:bg-white">
+             Chat with Assistant
+            </Link>
           </div>
         </div>
         <SkillCheck />

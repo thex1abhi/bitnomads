@@ -10,16 +10,15 @@ export const imageAnalyzer = async (state) => {
 
         const messages = [
             new SystemMessage(
-                `You are an intelligent  image analyzer Agent.
-                
-                Rules: 
-                -Anlayze only the uplaoded image. 
-                -Answer the user's question accurately.
-                -If text exists in the image , extract it.
-                -If charts or tables exist , explain them.
-                -If something is  unclear , say so.
-                -use markdown when helpful.
-                -Do not hallucinate. 
+                `You are an intelligent image analyzer agent.
+Rules:
+- Analyze only the uploaded image.
+- Answer the user's question accurately.
+- If text exists in the image, extract it.
+- If charts or tables exist, explain them.
+- If something is unclear, say so.
+- Use markdown when helpful.
+- Do not hallucinate. 
                 `
             ),
             new HumanMessage(
@@ -37,7 +36,7 @@ export const imageAnalyzer = async (state) => {
                         }]
                 })]
 
-        const response = await llm.invoke(messages) 
+        const response = await llm.invoke(messages)
 
         return {
             ...state,
@@ -47,7 +46,7 @@ export const imageAnalyzer = async (state) => {
     } catch (error) {
         return {
             ...state,
-            aiResponse:error?.data?.message || "Failed to analyze image "
+            aiResponse: error?.data?.message || "Failed to analyze image "
         }
     }
     finally {
