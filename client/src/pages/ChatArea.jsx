@@ -1,6 +1,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   FiFileText,
   FiImage,
@@ -117,6 +117,7 @@ export default function ChatArea() {
         "Hi! I'm your AI Career Guide, Feel free to ask anything ",
     },
   ]);
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [conversationId, setConversationId] = useState(null);
@@ -323,7 +324,9 @@ export default function ChatArea() {
     <main className="mx-auto flex h-[calc(100dvh-15px)] max-w-7xl flex-col overflow-hidden px-4 py-5 sm:px-10 lg:px-12">
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold">Assistant </h1>
+          <button
+            onClick={() => navigate("/")}
+            className="font-display  cursor-pointer text-3xl font-extrabold">SkillScape </button>
         </div>
         <div className="flex items-center gap-2">
           <Link

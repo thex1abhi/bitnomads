@@ -47,7 +47,7 @@ A phased plan based on the candidate's current level:
 Each phase should include concrete goals and a measurable outcome.
 
 ## 7. Resume Improvement Tips
-3-5 specific suggestions to improve the resume itself (formatting, missing sections, quantifying achievements, keywords).`
+3-5 specific suggestions to improve the resume itself (formatting, missing sections, quantifying achievements, keywords). `
 
 
 export const pdfRag = async (state) => {

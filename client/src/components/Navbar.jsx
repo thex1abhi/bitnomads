@@ -99,10 +99,14 @@ function Navbar() {
         <header className="sticky top-0 z-10 flex h-[72px] items-center justify-between border-b border-line bg-paper px-4 sm:px-10 lg:px-16">
             <Link to="/" className="font-display text-2xl font-extrabold tracking-tight">SkillScape</Link>
             <nav className="hidden gap-7 font-medium text-muted md:flex">
-                <a href="#how" className="hover:text-ink">How it works</a>
-                <a href="#features" className="hover:text-ink">Features</a>
-                <a href="#roadmap" className="hover:text-ink">Roadmap</a>
-            </nav> 
+                <button 
+                onClick={()=>navigate("/chat")}
+                className="cursor-pointer hover:text-ink ">
+            Create a Roadmap 
+                </button>
+            
+                <a href="#trendingjobs" className="hover:text-ink">Trending Jobs </a>
+            </nav>
             <AuthButton className="cursor-pointer" user={user} onLogout={handleLogout} />
         </header>
     )

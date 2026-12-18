@@ -16,20 +16,63 @@ const STEPS = [
   ['Follow your roadmap', 'Courses, projects and milestones arrive in the order that closes your gaps fastest.'],
 ];
 
-const FEATURES = [
-  ['Career path recommendations', 'Suggestions weigh your strengths and interests against current openings, including emerging roles most students never hear about.', true],
-  ['Skill gap analysis', 'See which skills you have, which are partly there, and which are missing for each role.', false],
-  ['Learning resources', 'Every missing skill links to courses, practice projects and reading picked for your level.', false],
-  ['Market demand insights', 'Track which skills are rising in job postings so you invest your time where hiring is growing.', true],
-];
 
-const ROADMAP = [
-  ['Month 1', 'Learn the fundamentals and key terminology'],
-  ['Month 2', 'Get hands-on with the core tools and daily workflows'],
-  ['Month 3', 'Build intermediate skills through guided practice'],
-  ['Month 4', 'Apply what you know in a real or simulated project'],
-  ['Month 5', 'Get feedback, fill gaps, and learn adjacent skills'],
-  ['Month 6', 'Build a portfolio or showcase and prepare for interviews'],
+
+const TRENDING_JOBS = [
+  {
+    title: 'AI / ML Engineer',
+    sector: 'IT',
+    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=80',
+    skills: ['Python', 'Machine Learning', 'SQL', 'Deep Learning'],
+    experience: '0-3 years',
+    qualification: 'BE/BTech, MSc, or related',
+    salary: '₹6-18 LPA',
+  },
+  {
+    title: 'Cybersecurity Analyst',
+    sector: 'IT',
+    image: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=900&q=80',
+    skills: ['Network Security', 'Linux', 'Ethical Hacking', 'SIEM'],
+    experience: '0-4 years',
+    qualification: 'BTech, BCA, or cybersecurity diploma',
+    salary: '₹5-14 LPA',
+  },
+  {
+    title: 'Cloud Engineer',
+    sector: 'IT',
+    image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80',
+    skills: ['AWS / Azure', 'Docker', 'Kubernetes', 'Linux'],
+    experience: '1-4 years',
+    qualification: 'BTech, BSc, or cloud certification',
+    salary: '₹7-20 LPA',
+  },
+  {
+    title: 'Financial Analyst',
+    sector: 'Commerce',
+    image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=80',
+    skills: ['Financial Modelling', 'Excel', 'Accounting', 'Power BI'],
+    experience: '0-3 years',
+    qualification: 'BCom, BBA, MBA Finance, or CFA',
+    salary: '₹4-10 LPA',
+  },
+  {
+    title: 'Digital Marketing Specialist',
+    sector: 'Commerce',
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
+    skills: ['SEO', 'Content Marketing', 'Analytics', 'Paid Ads'],
+    experience: '0-3 years',
+    qualification: 'BCom, BBA, MBA, or marketing diploma',
+    salary: '₹3-8 LPA',
+  },
+  {
+    title: 'E-commerce Manager',
+    sector: 'Commerce',
+    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80',
+    skills: ['Marketplace Operations', 'CRM', 'Product Listing', 'Data Analysis'],
+    experience: '1-5 years',
+    qualification: 'BCom, BBA, or MBA in Marketing',
+    salary: '₹5-12 LPA',
+  },
 ];
 
 
@@ -125,7 +168,7 @@ export default function Home() {
             className="rounded-lg bg-accent px-5 py-2.5 font-semibold text-white hover:brightness-110">
              Analyze your Resume
             </Link>
-            <Link to="/chat" className="rounded-lg border border-line px-5 py-2.5 font-semibold hover:bg-white">
+            <Link to="/chat" className="rounded-lg border text-black border-line px-5 py-2.5 font-semibold bg-gray-300 hover:bg-gray-200 " >
              Chat with Assistant
             </Link>
           </div>
@@ -149,33 +192,66 @@ export default function Home() {
         </ol>
       </section>
 
-      {/* Features */}
-      <section id="features" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14 sm:px-10 lg:px-16">
-        <h2 className="mb-8 max-w-[24ch] font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Built around your profile, not a generic list
-        </h2>
-        <div className="grid gap-4 lg:grid-cols-3">
-          {FEATURES.map(([title, text, wide]) => (
-            <article key={title} className={`rounded-xl border border-line bg-white p-6 ${wide ? 'lg:col-span-2' : ''}`}>
-              <h3 className="mb-2 font-display text-xl font-bold">{title}</h3>
-              <p className="text-muted">{text}</p>
-            </article>
-          ))}
+      <section id="trendingjobs" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-14 sm:px-10 lg:px-16">
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="mb-2 text-sm font-bold uppercase tracking-wider text-accent">Trending now</p>
+            <h2 className="max-w-[24ch] font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              In-demand jobs in IT and Commerce
+            </h2>
+          </div>
+          <Link to="/chat" className="text-sm font-semibold text-accent hover:underline">
+            Find jobs matched to your profile →
+          </Link>
         </div>
-      </section>
 
-      {/* Roadmap */}
-      <section id="roadmap" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-14 sm:px-10 lg:px-16">
-        <h2 className="mb-8 max-w-[24ch] font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          A sample roadmap: Get Job-ready in 6 months
-        </h2>
-        <div className="ml-2 border-l-2 border-line">
-          {ROADMAP.map(([when, what]) => (
-            <div key={when} className="relative grid gap-0 py-3 pl-7 sm:grid-cols-[8rem_1fr] sm:gap-4">
-              <span className="absolute -left-[7px] top-5 h-3 w-3 rounded-full bg-accent" />
-              <b>{when}</b>
-              <span className="text-muted">{what}</span>
-            </div>
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {TRENDING_JOBS.map((job) => (
+            <article
+              key={job.title}
+              className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+            >
+              <div className="relative h-44">
+                <img
+                  src={job.image}
+                  alt={job.title}
+                  className="h-full w-full object-cover"
+                />
+                <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-bold text-accent shadow">
+                  {job.sector}
+                </span>
+              </div>
+
+              <div className="p-5">
+                <h3 className="font-display text-xl font-bold text-ink">{job.title}</h3>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {job.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-full border border-line bg-paper px-2.5 py-1 text-xs font-medium text-muted"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+
+                <dl className="mt-5 grid gap-3 border-t border-line pt-4 text-sm">
+                  <div>
+                    <dt className="font-semibold text-ink">Experience</dt>
+                    <dd className="mt-0.5 text-muted">{job.experience}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-ink">Qualification</dt>
+                    <dd className="mt-0.5 text-muted">{job.qualification}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-ink">Expected salary</dt>
+                    <dd className="mt-0.5 font-bold text-have">{job.salary}</dd>
+                  </div>
+                </dl>
+              </div>
+            </article>
           ))}
         </div>
       </section>
@@ -200,7 +276,7 @@ export default function Home() {
           </div>
           <div className="flex items-center justify-between">
 
-            <p className="text-[#a9b7c1]">AI career guidance and skill gap analysis</p>
+            <p className="text-[#a9b7c1]">AI career guidance & analysis</p>
             <small className="text-[#a9b7c1]">© 2026 SkillScape. All rights reserved.</small>
           </div>
         </div>
