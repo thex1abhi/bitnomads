@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f2f4f1;
+  --color-ink: #16211b;
+  --color-muted: #5b675f;
+  --color-line: #d9ded8;
+  --color-accent: #2b50e6;
+  --color-have: #1f9d7a;
+  --color-gap: #d98a0b;
+  --font-display: "Bricolage Grotesque", "Segoe UI", sans-serif;
+  --font-sans: "Instrument Sans", "Segoe UI", sans-serif;
+}
+
+body {
+  @apply bg-paper text-ink font-sans;
+}
