@@ -10,11 +10,26 @@ const progressOf = (tasks) => {
   }
 }
 
+const calculateMatchScore = (skills = []) => {
+  if (!skills.length) return 0
+  const totalWeight = skills.reduce((sum, s) => sum + (s.weight || 0), 0)
+  if (totalWeight === 0) return 0
+
+  const possessedWeight = skills
+    .filter((s) => s.possessed)
+    .reduce((sum, s) => sum + (s.weight || 0), 0)
+
+  return Math.round((possessedWeight / totalWeight) * 100)
+}
+
 // adds progress numbers so the frontend doesn't have to calculate them
 const toDTO = (doc) => {
   const r = doc.toObject ? doc.toObject() : doc
+  const skills = r.skills || []
   return {
     ...r,
+    skills,
+    matchScore: calculateMatchScore(skills),
     phases: r.phases.map((p) => ({ ...p, progress: progressOf(p.tasks) })),
     progress: progressOf(r.phases.flatMap((p) => p.tasks)),
   }
@@ -29,9 +44,12 @@ export const createFromMessage = async (req, res) => {
     return res.status(400).json({ error: "Message is too long" })
   }
 
+  // optional: pass userSkills array if sent from frontend
+  const userSkills = Array.isArray(req.body.userSkills) ? req.body.userSkills : []
+
   let extracted
   try {
-    extracted = await extractRoadmap(content)
+    extracted = await extractRoadmap(content, userSkills)
   } catch (err) {
     console.error("extractRoadmap error:", err)
     return res.status(502).json({ error: "Couldn't process the roadmap. Please try again." })
@@ -42,10 +60,16 @@ export const createFromMessage = async (req, res) => {
     return res.status(422).json({ error: "I couldn't find a roadmap in this message." })
   }
 
+  const skills = extracted.skills || []
+  const matchScore = calculateMatchScore(skills)
+
   const roadmap = await Roadmap.create({
     userId: req.user.id,
     conversationId: req.body.conversationId || null,
     title: extracted.title?.slice(0, 80) || "My roadmap",
+    targetRole: extracted.targetRole || "",
+    matchScore,
+    skills,
     phases,
   })
 
@@ -85,7 +109,6 @@ export const toggleTask = async (req, res) => {
 
   res.json({ roadmap: toDTO(roadmap) })
 }
-
 
 export const deleteRoadmap = async (req, res) => {
   const result = await Roadmap.deleteOne({ _id: req.params.id, userId: req.user.id })

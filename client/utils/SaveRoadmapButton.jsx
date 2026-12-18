@@ -4,15 +4,14 @@ import axios from "axios"
 import { serverUrl } from "../src/App"
 import { getToken } from "../src/features/auth"
 
-
-
 // cheap check so the button only appears on roadmap-like replies
 export const looksLikeRoadmap = (text) =>
-  text.length > 300 && /(roadmap|phase|month|week)/i.test(text)
+  text.length > 300 && /(roadmap|phase|month|week|skill gap)/i.test(text)
 
-export default function SaveRoadmapButton({ content, conversationId }) {
+export default function SaveRoadmapButton({ content, conversationId, userSkills = [] }) {
   const [status, setStatus] = useState("idle") // idle | saving | saved | error
   const [error, setError] = useState("")
+  const [savedMeta, setSavedMeta] = useState(null)
 
   const save = async () => {
     setStatus("saving")
@@ -21,13 +20,20 @@ export default function SaveRoadmapButton({ content, conversationId }) {
       const token = getToken()
       if (!token) throw new Error("Please log in to save roadmaps")
 
-      await axios.post(
+      const res = await axios.post(
         `${serverUrl}/api/roadmap/from-message`,
-        { content, conversationId },
+        { content, conversationId, userSkills },
         {
           withCredentials: true,
           headers: { Authorization: `Bearer ${token}` },
         },
+      )
+
+      const roadmap = res.data?.roadmap
+      setSavedMeta(
+        roadmap?.skills?.length
+          ? { matchScore: roadmap.matchScore ?? 0, targetRole: roadmap.targetRole || "" }
+          : null,
       )
       setStatus("saved")
     } catch (err) {
@@ -39,7 +45,7 @@ export default function SaveRoadmapButton({ content, conversationId }) {
   if (status === "saved") {
     return (
       <Link to="/dashboard" className="text-sm font-medium text-green-700 hover:underline">
-        ✓ Saved. View on dashboard
+        ✓ Saved{savedMeta ? ` (${savedMeta.matchScore}% skill match)` : ""}. View on dashboard
       </Link>
     )
   }
