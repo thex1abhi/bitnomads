@@ -102,9 +102,13 @@ function Navbar() {
                 <button 
                 onClick={()=>navigate("/chat")}
                 className="cursor-pointer hover:text-ink ">
-            Create a Roadmap 
+           Chat
                 </button>
-            
+              <button 
+                onClick={()=>navigate("/dashboard")}
+                className="cursor-pointer hover:text-ink ">
+           Dashboard
+                </button>
                 <a href="#trendingjobs" className="hover:text-ink">Trending Jobs </a>
             </nav>
             <AuthButton className="cursor-pointer" user={user} onLogout={handleLogout} />

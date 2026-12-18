@@ -26,6 +26,9 @@ function Navbar() {
     <header className="sticky top-0 z-10 flex h-[72px] items-center justify-between border-b border-line bg-paper px-4 sm:px-10 lg:px-16">
       <Link to="/" className="font-display text-2xl  font-extrabold tracking-tight">SkillScape</Link>
       <div className="flex items-center   gap-1">
+         <NavLink to="/" className={navLinkClass}>
+          Home
+        </NavLink>
         <NavLink to="/chat" className={navLinkClass}>
           Chat
         </NavLink>
@@ -218,17 +221,126 @@ const Stat = ({ label, value }) => (
   </div>
 )
 
+function SkillsRadar({ skills }) {
+  const size = 280
+  const center = size / 2
+  const radius = 105
+  const items = skills.slice(0, 6)
+  const count = items.length
+
+  const point = (index, value) => {
+    const angle = (Math.PI * 2 * index) / Math.max(count, 1) - Math.PI / 2
+    const distance = radius * (value / 100)
+    return `${center + Math.cos(angle) * distance},${center + Math.sin(angle) * distance}`
+  }
+
+  const ringPoints = (value) =>
+    Array.from({ length: count }, (_, index) => point(index, value)).join(" ")
+
+  return (
+    <svg
+      viewBox={`0 0 ${size} ${size}`}
+      className="mx-auto h-64 w-full max-w-sm"
+      role="img"
+      aria-label="Skills radar chart"
+    >
+      {[25, 50, 75, 100].map((value) => (
+        <polygon
+          key={value}
+          points={ringPoints(value)}
+          fill="none"
+          stroke="#cbd5e1"
+          strokeWidth="1"
+        />
+      ))}
+      {items.map((skill, index) => {
+        const angle = (Math.PI * 2 * index) / Math.max(count, 1) - Math.PI / 2
+        return (
+          <line
+            key={skill.skill}
+            x1={center}
+            y1={center}
+            x2={center + Math.cos(angle) * radius}
+            y2={center + Math.sin(angle) * radius}
+            stroke="#cbd5e1"
+          />
+        )
+      })}
+      {count > 0 && (
+        <polygon
+          points={items.map((skill, index) => point(index, skill.percent)).join(" ")}
+          fill="rgba(16, 185, 129, 0.28)"
+          stroke="#059669"
+          strokeWidth="3"
+        />
+      )}
+      {items.map((skill, index) => {
+        const angle = (Math.PI * 2 * index) / Math.max(count, 1) - Math.PI / 2
+        const x = center + Math.cos(angle) * (radius + 34)
+        const y = center + Math.sin(angle) * (radius + 34)
+        return (
+          <text
+            key={skill.skill}
+            x={x}
+            y={y}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            className="fill-slate-600 text-[9px]"
+          >
+            {skill.skill.length > 12 ? `${skill.skill.slice(0, 11)}...` : skill.skill}
+          </text>
+        )
+      })}
+    </svg>
+  )
+}
+
+function SkillGapChart({ career }) {
+  return (
+    <div className="space-y-3">
+      {career.ownedSkills.slice(0, 5).map((skill) => (
+        <div key={skill}>
+          <div className="mb-1 flex justify-between text-xs">
+            <span className="text-slate-700">{skill}</span>
+            <span className="font-semibold text-emerald-700">Matched</span>
+          </div>
+          <div className="h-2 rounded-full bg-slate-100">
+            <div className="h-2 rounded-full bg-emerald-500" style={{ width: "100%" }} />
+          </div>
+        </div>
+      ))}
+      {career.missingSkills.slice(0, 6).map((skill) => (
+        <div key={skill}>
+          <div className="mb-1 flex justify-between text-xs">
+            <span className="text-slate-700">{skill}</span>
+            <span className="font-semibold text-amber-700">Missing</span>
+          </div>
+          <div className="h-2 rounded-full bg-slate-100">
+            <div className="h-2 rounded-full bg-amber-400" style={{ width: "35%" }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 /* ---------- Page ---------- */
 
 export default function Dashboard() {
   const [roadmaps, setRoadmaps] = useState([])
+  const [careerData, setCareerData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
 
   useEffect(() => {
-    axios
-      .get(`${serverUrl}/api/roadmap/list`, { withCredentials: true, headers: headers() })
-      .then((res) => setRoadmaps(res.data.roadmaps || []))
+    Promise.all([
+      axios.get(`${serverUrl}/api/roadmap/list`, { withCredentials: true, headers: headers() }),
+      axios.get(`${serverUrl}/api/careers/recommendations`, { withCredentials: true, headers: headers() }),
+    ])
+      .then(([roadmapResponse, careerResponse]) => {
+        setRoadmaps(roadmapResponse.data.roadmaps || [])
+        setCareerData(careerResponse.data)
+      })
       .catch((err) => {
         const message =
           err.response?.data?.message ||
@@ -300,6 +412,152 @@ export default function Dashboard() {
     body = (
       <>
         <h1 className="text-2xl font-bold text-slate-900">Your dashboard</h1>
+
+        {careerData && (
+          <>
+            {careerData.recommendations.length === 0 ? (
+              <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-5">
+                <h2 className="font-semibold text-slate-800">Complete your profile</h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Add skills and interests to generate career matches.
+                </p>
+                <Link to="/update-profile" className="mt-3 inline-block text-sm font-semibold text-emerald-700">
+                  Update profile
+                </Link>
+              </div>
+            ) : (
+              <>
+                <section className="mt-6">
+                  <div className="flex items-end justify-between gap-4">
+                    <div>
+                      <h2 className="font-semibold text-slate-800">Recommended careers</h2>
+                      <p className="mt-1 text-sm text-slate-500">
+                        Matches are calculated from your skills, interests, and experience.
+                      </p>
+                    </div>
+                    <Link to="/update-profile" className="text-sm font-semibold text-emerald-700 hover:underline">
+                      Edit profile
+                    </Link>
+                  </div>
+
+                  <div className="mt-3 grid gap-4 lg:grid-cols-3">
+                    {careerData.recommendations.slice(0, 6).map((career) => (
+                      <article key={career.id} className="rounded-lg border border-slate-200 bg-white p-5">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <span className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                              {career.category}
+                            </span>
+                            <h3 className="mt-1 font-semibold text-slate-900">{career.title}</h3>
+                          </div>
+                          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-emerald-50 text-lg font-bold text-emerald-700 ring-4 ring-emerald-100">
+                            {career.matchScore}%
+                          </span>
+                        </div>
+                        <p className="mt-3 text-sm leading-5 text-slate-500">{career.description}</p>
+
+                        <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
+                          <div className="rounded-md bg-slate-50 p-2">
+                            <span className="block text-slate-500">Skill match</span>
+                            <strong className="text-slate-900">{career.skillScore}%</strong>
+                          </div>
+                          <div className="rounded-md bg-slate-50 p-2">
+                            <span className="block text-slate-500">Market demand</span>
+                            <strong className="text-slate-900">{career.market?.demand || "Not rated"}</strong>
+                          </div>
+                        </div>
+
+                        <div className="mt-4">
+                          <p className="text-xs font-semibold text-slate-700">Skills to add</p>
+                          {career.missingSkills.length ? (
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                              {career.missingSkills.slice(0, 4).map((skill) => (
+                                <span key={skill} className="rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-800">
+                                  {skill}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="mt-2 text-xs text-emerald-700">No major skill gaps</p>
+                          )}
+                        </div>
+
+                        {career.market && (
+                          <div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                            <span className="font-semibold text-slate-700">{career.market.salaryRange}</span>
+                            <span className="mx-2">•</span>
+                            Growth {career.market.growth}
+                          </div>
+                        )}
+                      </article>
+                    ))}
+                  </div>
+                </section>
+
+                {careerData.recommendations[0] && (
+                  <section className="mt-6 grid gap-4 lg:grid-cols-5">
+                    <div className="rounded-lg border border-slate-200 bg-white p-5 lg:col-span-3">
+                      <h2 className="font-semibold text-slate-800">
+                        Top match: {careerData.recommendations[0].title}
+                      </h2>
+                      <div className="mt-4">
+                        <SkillGapChart career={careerData.recommendations[0]} />
+                      </div>
+                    </div>
+
+                    <div className="rounded-lg border border-slate-200 bg-white p-5 lg:col-span-2">
+                      <h2 className="font-semibold text-slate-800">Skills radar</h2>
+                      <SkillsRadar
+                        skills={careerData.recommendations[0].skills.slice(0, 6).map((skill) => ({
+                          skill,
+                          percent: careerData.recommendations[0].ownedSkills.includes(skill) ? 100 : 38,
+                        }))}
+                      />
+                    </div>
+                  </section>
+                )}
+
+                <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="font-semibold text-slate-800">India market snapshot</h2>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Curated market data • Updated {careerData.asOf}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                      {careerData.region}
+                    </span>
+                  </div>
+                  <div className="mt-4 grid gap-3 md:grid-cols-3">
+                    {careerData.recommendations.slice(0, 3).map((career) => (
+                      <div key={career.id} className="rounded-lg bg-slate-50 p-4">
+                        <p className="font-semibold text-slate-800">{career.title}</p>
+                        <div className="mt-2 flex items-end justify-between">
+                          <div>
+                            <p className="text-xs text-slate-500">Salary range</p>
+                            <p className="mt-1 text-sm font-bold text-slate-900">
+                              {career.market?.salaryRange || "Not available"}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-xs text-slate-500">Demand</p>
+                            <p className="mt-1 text-sm font-bold text-emerald-700">
+                              {career.market?.demand || "Not rated"}
+                            </p>
+                          </div>
+                        </div>
+                        {career.market?.hiring && (
+                          <p className="mt-3 text-xs leading-5 text-slate-500">{career.market.hiring}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </>
+            )}
+          </>
+        )}
 
         {roadmaps.length > 0 && (
           <div className="mt-5 grid gap-4 md:grid-cols-5">

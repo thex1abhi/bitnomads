@@ -6,6 +6,7 @@ import { connectDB } from "./configs/connectDb.js"
 import authRouter from "./routes/auth.routes.js"
 import aiRouter from "./routes/ai.routes.js"
 import roadmapRouter from "./routes/roadmap.routes.js"
+import careerRouter from "./routes/career.routes.js"
 dotenv.config()
 
 const app = express()
@@ -25,6 +26,7 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/agents", aiRouter)
 app.use("/api/roadmap", roadmapRouter)
+app.use("/api/careers", careerRouter)
 
 
 app.listen(PORT, () => {

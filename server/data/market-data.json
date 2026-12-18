@@ -1,0 +1,18 @@
+{
+  "asOf": "2026-12",
+  "region": "India",
+  "roles": {
+    "frontend-developer": { "demand": "High", "demandScore": 86, "salaryRange": "₹3.5–9 LPA", "growth": "+12%", "hiring": "Strong entry-level and mid-level hiring" },
+    "full-stack-developer": { "demand": "Very High", "demandScore": 92, "salaryRange": "₹5–14 LPA", "growth": "+16%", "hiring": "Consistent demand across product and services firms" },
+    "backend-developer": { "demand": "Very High", "demandScore": 90, "salaryRange": "₹5–15 LPA", "growth": "+15%", "hiring": "Strong demand for APIs, databases, and cloud-aware developers" },
+    "java-full-stack-developer": { "demand": "High", "demandScore": 84, "salaryRange": "₹4.5–13 LPA", "growth": "+10%", "hiring": "Strong enterprise and services-sector demand" },
+    "data-analyst": { "demand": "High", "demandScore": 88, "salaryRange": "₹4–10 LPA", "growth": "+18%", "hiring": "Demand across finance, retail, SaaS, and operations" },
+    "data-scientist": { "demand": "High", "demandScore": 82, "salaryRange": "₹6–18 LPA", "growth": "+20%", "hiring": "Competitive hiring; practical project experience is important" },
+    "ml-engineer": { "demand": "High", "demandScore": 85, "salaryRange": "₹8–22 LPA", "growth": "+22%", "hiring": "Growing demand for production ML and deployment skills" },
+    "devops-engineer": { "demand": "Very High", "demandScore": 91, "salaryRange": "₹7–18 LPA", "growth": "+19%", "hiring": "Strong demand for cloud and deployment automation" },
+    "cloud-engineer": { "demand": "Very High", "demandScore": 93, "salaryRange": "₹7–20 LPA", "growth": "+21%", "hiring": "High demand for AWS, container, and infrastructure skills" },
+    "cybersecurity-analyst": { "demand": "High", "demandScore": 89, "salaryRange": "₹5–15 LPA", "growth": "+17%", "hiring": "Growing hiring in security operations and compliance" },
+    "mobile-developer": { "demand": "Medium", "demandScore": 74, "salaryRange": "₹4–12 LPA", "growth": "+8%", "hiring": "Best opportunities in product, startups, and cross-platform teams" },
+    "qa-engineer": { "demand": "High", "demandScore": 80, "salaryRange": "₹3.5–11 LPA", "growth": "+9%", "hiring": "Automation skills significantly improve employability" }
+  }
+}

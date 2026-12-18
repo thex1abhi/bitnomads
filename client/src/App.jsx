@@ -1,6 +1,6 @@
 
 import React from "react";
-import { Outlet, Route, Routes, } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import UpdateProfile from "./pages/UpdateProfile";
@@ -9,6 +9,7 @@ import { ScrollToTop } from "../utils/function.js";
 import { ToastContainer } from "react-toastify";
 import ChatArea from "./pages/ChatArea.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
+import { getToken } from "./features/auth";
 
 export const serverUrl = "http://localhost:8000"
 
@@ -18,6 +19,9 @@ const MainLayout = () => (
     <Outlet />
   </>
 )
+
+const ProtectedRoute = ({ children }) =>
+  getToken() ? children : <Navigate to="/login" replace />
 
 function App() {
 
@@ -42,13 +46,27 @@ function App() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/update-profile" element={<UpdateProfile />} />
+          <Route
+            path="/update-profile"
+            element={
+              <ProtectedRoute>
+                <UpdateProfile />
+              </ProtectedRoute>
+            }
+          />
         </Route>
       </Routes>
 
       <Routes>
         <Route path="/chat" element={<ChatArea />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </>
 

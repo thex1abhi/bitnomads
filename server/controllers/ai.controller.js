@@ -3,6 +3,7 @@ import { imageAnalyzer } from "../agents/imageAnalyzer.js"
 import { pdfRag } from "../agents/pdf.agent.js"
 import { createConversation, deleteConversation, getFullConversation, listConversations, ownsConversation } from "../configs/memory.js"
 import { getUserProfileContext } from "../configs/userProfileContext.js"
+import { searchCareerMarket } from "../configs/webSearch.js"
 
 
 export const chat = async (req, res) => {
@@ -23,7 +24,15 @@ export const chat = async (req, res) => {
     }
   }
 
-  const result = await chatAgent({ prompt, conversationId: id, userId, userProfileContext })
+  const isCareerOrMarketQuery = /(job|salary|career|market|demand|hiring|role|skills)/i.test(prompt)
+  const searchResults = isCareerOrMarketQuery ? await searchCareerMarket(prompt) : null
+  const result = await chatAgent({
+    prompt,
+    conversationId: id,
+    userId,
+    userProfileContext,
+    searchResults,
+  })
   res.json({ answer: result.aiResponse, roadmap: result.roadmap, conversationId: id })
 }
 

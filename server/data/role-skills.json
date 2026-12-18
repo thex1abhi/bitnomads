@@ -1,0 +1,86 @@
+[
+  {
+    "id": "frontend-developer",
+    "title": "Frontend Developer",
+    "category": "Web Development",
+    "skills": ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Git", "REST APIs"],
+    "description": "Build accessible, responsive web interfaces and production UI features."
+  },
+  {
+    "id": "full-stack-developer",
+    "title": "Full Stack Developer",
+    "category": "Web Development",
+    "skills": ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Node.js", "REST APIs", "MongoDB", "Git"],
+    "description": "Develop complete web applications across user interface and server layers."
+  },
+  {
+    "id": "backend-developer",
+    "title": "Backend Developer",
+    "category": "Web Development",
+    "skills": ["Java", "Python", "Node.js", "REST APIs", "SQL", "MongoDB", "Git", "Docker"],
+    "description": "Design APIs, databases, authentication, and scalable server systems."
+  },
+  {
+    "id": "java-full-stack-developer",
+    "title": "Java Full Stack Developer",
+    "category": "Web Development",
+    "skills": ["Java", "SQL", "REST APIs", "React", "JavaScript", "Git", "Docker"],
+    "description": "Build enterprise applications using Java, relational databases, and modern frontend tools."
+  },
+  {
+    "id": "data-analyst",
+    "title": "Data Analyst",
+    "category": "Data",
+    "skills": ["SQL", "Data Analysis", "Python", "Excel", "Data Visualization", "Statistics"],
+    "description": "Turn business data into reports, insights, and measurable decisions."
+  },
+  {
+    "id": "data-scientist",
+    "title": "Data Scientist",
+    "category": "Data",
+    "skills": ["Python", "SQL", "Machine Learning", "Statistics", "Data Analysis", "Git"],
+    "description": "Create predictive models and extract insights from complex datasets."
+  },
+  {
+    "id": "ml-engineer",
+    "title": "Machine Learning Engineer",
+    "category": "AI & ML",
+    "skills": ["Python", "Machine Learning", "SQL", "Docker", "Git", "AWS", "Statistics"],
+    "description": "Train, deploy, monitor, and maintain machine learning systems."
+  },
+  {
+    "id": "devops-engineer",
+    "title": "DevOps Engineer",
+    "category": "Cloud",
+    "skills": ["Linux", "Git", "Docker", "AWS", "CI/CD", "Kubernetes", "Python"],
+    "description": "Automate deployment, infrastructure, monitoring, and delivery pipelines."
+  },
+  {
+    "id": "cloud-engineer",
+    "title": "Cloud Engineer",
+    "category": "Cloud",
+    "skills": ["AWS", "Linux", "Docker", "Kubernetes", "Networking", "CI/CD", "Git"],
+    "description": "Build and operate reliable applications on cloud infrastructure."
+  },
+  {
+    "id": "cybersecurity-analyst",
+    "title": "Cybersecurity Analyst",
+    "category": "Security",
+    "skills": ["Linux", "Networking", "Security Fundamentals", "Python", "SIEM", "Git"],
+    "description": "Monitor systems, investigate threats, and strengthen organizational security."
+  },
+  {
+    "id": "mobile-developer",
+    "title": "Mobile Developer",
+    "category": "App Development",
+    "skills": ["JavaScript", "React", "Git", "REST APIs", "Mobile UI", "TypeScript"],
+    "description": "Create cross-platform mobile applications and device-friendly experiences."
+  },
+  {
+    "id": "qa-engineer",
+    "title": "QA / Automation Engineer",
+    "category": "Quality",
+    "skills": ["JavaScript", "Python", "Git", "REST APIs", "Testing", "CI/CD", "SQL"],
+    "description": "Verify software quality through manual and automated testing."
+  }
+]
