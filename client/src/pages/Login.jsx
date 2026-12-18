@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { getUser, login, register } from '../features/auth.js';
 import { FaArrowRight } from "react-icons/fa";
+import { toast } from 'react-toastify';
 
 
 const inputClass =
@@ -22,6 +23,7 @@ export default function Login() {
         setError('');
         try {
             await (mode === 'login' ? login(form) : register(form));
+            toast.success("Success")
             navigate('/');
         } catch (err) {
             setError(err.response?.data?.message || err.message);
@@ -34,7 +36,7 @@ export default function Login() {
     };
 
     return (
-        <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-4">
+        <div className="flex h-auto  flex-col items-center justify-center gap-6 px-4">
             <Link to="/" className="font-display text-2xl font-extrabold tracking-tight">
 
             </Link>

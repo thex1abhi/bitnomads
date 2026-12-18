@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getUser, logout } from "../features/auth";
 import { useRef } from "react";
 import { useEffect } from "react";
+import { toast } from "react-toastify";
 
 
 function AuthButton({ user, onLogout }) {
@@ -51,7 +52,9 @@ function AuthButton({ user, onLogout }) {
 
                     <div className="py-2">
                         {user.isProfileComplete ? (
-                            <div className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100">
+                            <div
+                                onClick={() => navigate("/update-profile")}
+                                className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100">
                                 View Profile
                             </div>
                         ) : (
@@ -80,6 +83,7 @@ function Navbar() {
 
     const [user, setUser] = useState(getUser);
     const location = useLocation();
+    const navigate = useNavigate();
 
     useEffect(() => {
         setUser(getUser());
@@ -87,6 +91,8 @@ function Navbar() {
 
     const handleLogout = () => {
         logout();
+        toast.success("Logout Success")
+        navigate("/")
         setUser(null);
     };
     return (

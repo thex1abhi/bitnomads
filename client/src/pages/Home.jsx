@@ -1,5 +1,5 @@
 import {  useState } from 'react';
-import { getUser, logout } from '../features/auth.js';
+import { getUser} from '../features/auth.js';
 import { Link } from 'react-router-dom';
 
 const ROLES = {
@@ -59,7 +59,7 @@ function SkillCheck() {
       </div>
 
       <p className="mb-2 mt-4 text-sm text-muted">Tap the skills you already have.</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex min-h-14 content-start flex-wrap gap-2">
         {skills.map((s) => (
           <button
             key={s}
@@ -83,7 +83,7 @@ function SkillCheck() {
         </div>
       </div>
 
-      <ul className="mt-4 grid gap-1.5">
+      <ul className="mt-4 grid min-h-40 content-start gap-1.5">
         {missing.length ? (
           missing.map((s) => (
             <li key={s} className="flex justify-between gap-4 rounded-r-md border-l-[3px] border-gap bg-paper px-3 py-2 text-sm">
@@ -110,8 +110,8 @@ export default function Home() {
      
 
       {/* Hero */}
-      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-12 sm:px-10 md:py-24 lg:grid-cols-[1.05fr_1fr] lg:px-16">
-        <div>
+      <section className="mx-auto grid max-w-7xl items-start gap-12 px-4 py-12 sm:px-10 md:py-24 lg:grid-cols-[1.05fr_1fr] lg:px-16">
+        <div className="pt-1">
           <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
             See exactly what stands between you and your next role.
           </h1>

@@ -1,12 +1,44 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { serverUrl } from "../App"; // adjust to wherever serverUrl lives
 import { getToken } from "../features/auth";
+import { toast } from "react-toastify";
 
 const inputClass =
   "w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-900";
 
+const TECHNICAL_SKILLS = [
+  "JavaScript",
+  "TypeScript",
+  "React",
+  "Node.js",
+  "Python",
+  "Java",
+  "C++",
+  "SQL",
+  "MongoDB",
+  "HTML",
+  "CSS",
+  "Git",
+  "Docker",
+  "AWS",
+  "Linux",
+  "REST APIs",
+  "Data Analysis",
+  "Machine Learning",
+]; 
+
+const INTERESTS = [
+  "Web Development",
+  "AI & ML ",
+  "App Development",
+  "Freelanc jobs",
+  "Rust",
+  "Java Fullstack developer ",
+  "Game Development",
+
+];
 
 const EDUCATION = [
   {
@@ -49,12 +81,6 @@ const emptyEducation = () =>
     ])
   );
 
-const toList = (text) =>
-  text
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-
 // Drop empty strings so blank inputs never overwrite saved data
 const clean = (obj) =>
   Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== ""));
@@ -71,12 +97,100 @@ function Field({ label, children }) {
 export default function UpdateProfilePage() {
   const navigate = useNavigate();
 
-  const [skills, setSkills] = useState("");
+  const [skills, setSkills] = useState([]);
+  const [customSkill, setCustomSkill] = useState("");
   const [interest, setInterest] = useState("");
   const [experience, setExperience] = useState("");
   const [education, setEducation] = useState(emptyEducation);
   const [loading, setLoading] = useState(false);
+  const [loadingProfile, setLoadingProfile] = useState(true);
   const [error, setError] = useState("");
+  const [interests, setInterests] = useState([]);
+const [customInterest, setCustomInterest] = useState("");
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const token = getToken();
+        const { data } = await axios.get(serverUrl + "/api/auth/me", {
+          withCredentials: true,
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        const user = data.user;
+
+        setSkills(Array.isArray(user.skills) ? user.skills : []);
+        setInterest(user.interest || "");
+        setExperience(
+          user.experience !== undefined && user.experience !== null
+            ? String(user.experience)
+            : ""
+        );
+
+        setEducation((prev) => {
+          const next = structuredClone(prev);
+          EDUCATION.forEach(({ key }) => {
+            const section = user.educationalQualification?.[key];
+            if (!section) return;
+            EDUCATION.find((item) => item.key === key).fields.forEach((field) => {
+              let value = "";
+              if (field.name === "school" || field.name === "college") {
+                value = section.institution;
+              } else if (field.name === "year") {
+                value = section.yearOfPassing;
+              } else {
+                value = section[field.name];
+              }
+              next[key][field.name] =
+                value !== undefined && value !== null ? String(value) : "";
+            });
+          });
+          return next;
+        });
+      } catch (err) {
+        setError(err.response?.data?.message || "Could not load your profile.");
+      } finally {
+        setLoadingProfile(false);
+      }
+    };
+
+    loadProfile();
+  }, []);
+
+  const toggleSkill = (skill) => {
+    setSkills((current) =>
+      current.includes(skill)
+        ? current.filter((item) => item !== skill)
+        : [...current, skill]
+    );
+  };
+
+  const addCustomSkill = () => {
+    const skill = customSkill.trim();
+    if (!skill) return;
+    setSkills((current) =>
+      current.some((item) => item.toLowerCase() === skill.toLowerCase())
+        ? current
+        : [...current, skill]
+    );
+    setCustomSkill("");
+  };
+
+  const toggleInterest = (interest) => {
+  setInterests((prev) =>
+    prev.includes(interest)
+      ? prev.filter((i) => i !== interest)
+      : [...prev, interest]
+  );
+};
+
+const addCustomInterest = () => {
+  const value = customInterest.trim();
+  if (!value) return;
+  // case-insensitive duplicate check
+  const exists = interests.some((i) => i.toLowerCase() === value.toLowerCase());
+  if (!exists) setInterests((prev) => [...prev, value]);
+  setCustomInterest("");
+};
 
   const handleEducationChange = (section, name, value) => {
     setEducation((prev) => ({
@@ -97,7 +211,8 @@ export default function UpdateProfilePage() {
     });
 
     const payload = {};
-    if (skills.trim()) payload.skills = toList(skills);
+    if (skills.length) payload.skills = skills;
+    else payload.skills = [];
     if (interest.trim()) payload.interest = interest.trim();
     if (experience.trim()) payload.experience = Number(experience);
     if (Object.keys(educationalQualification).length) {
@@ -126,11 +241,31 @@ export default function UpdateProfilePage() {
 
     try {
       const token = getToken();
-      await axios.put(serverUrl+"/api/auth/update-profile", payload, {
+      const { data } = await axios.put(serverUrl+"/api/auth/update-profile", payload, {
         withCredentials: true,
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
+      const session = JSON.parse(localStorage.getItem("token"));
+      if (session && data.user) {
+        localStorage.setItem(
+          "token",
+          JSON.stringify({
+            ...session,
+            user: {
+              ...session.user,
+              name: data.user.name,
+              email: data.user.email,
+              isProfileComplete: data.user.isProfileComplete,
+              skills: data.user.skills,
+              experience: data.user.experience,
+              interest: data.user.interest,
+              educationalQualification: data.user.educationalQualification,
+            },
+          })
+        );
+      }
       navigate("/");
+      toast.success("Profile updated")
     } catch (err) {
       console.log(err);
       setError(err.response?.data?.message || "Could not update your profile.");
@@ -141,40 +276,151 @@ export default function UpdateProfilePage() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-10">
-      <h1 className="text-2xl font-semibold text-gray-900">Complete your profile</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Your profile</h1>
       <p className="mb-8 mt-1 text-sm text-muted">
-        Add your details so we can match you with the right opportunities.
+        Review your details and update them to improve your career matches.
       </p>
+
+      {loadingProfile && (
+        <p className="mb-4 text-sm text-muted">Loading your profile...</p>
+      )}
 
       <form onSubmit={updateProfile} className="flex flex-col gap-8">
         <section className="flex flex-col gap-4 rounded-xl border border-line bg-white p-5">
           <h2 className="text-base font-semibold text-gray-900">About you</h2>
 
-          <Field label="Skills (comma separated)">
-            <input
-              className={inputClass}
-              value={skills}
-              onChange={(e) => setSkills(e.target.value)}
-              placeholder="React, Node.js, MongoDB"
-            />
-          </Field>
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium text-gray-700">Technical skills</span>
+            <div className="flex flex-wrap gap-2">
+              {TECHNICAL_SKILLS.map((skill) => {
+                const selected = skills.includes(skill);
+                return (
+                  <button
+                    key={skill}
+                    type="button"
+                    onClick={() => toggleSkill(skill)}
+                    className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
+                      selected
+                        ? "border-have bg-have text-white"
+                        : "border-dashed border-gap bg-white text-gray-700 hover:border-gray-900"
+                    }`}
+                  >
+                    {selected ? "✓ " : "+ "}
+                    {skill}
+                  </button>
+                );
+              })}
+            </div>
+            {skills.filter((skill) => !TECHNICAL_SKILLS.includes(skill)).length > 0 && (
+              <div className="mt-1 flex flex-wrap gap-2">
+                {skills
+                  .filter((skill) => !TECHNICAL_SKILLS.includes(skill))
+                  .map((skill) => (
+                    <button
+                      key={skill}
+                      type="button"
+                      onClick={() => toggleSkill(skill)}
+                      className="rounded-full border border-have bg-have px-3.5 py-1.5 text-sm font-medium text-white"
+                    >
+                      ✓ {skill}
+                    </button>
+                  ))}
+              </div>
+            )}
+            <div className="mt-2 flex gap-2">
+              <input
+                className={inputClass}
+                value={customSkill}
+                onChange={(e) => setCustomSkill(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addCustomSkill();
+                  }
+                }}
+                placeholder="Add another technical skill"
+              />
+              <button
+                type="button"
+                onClick={addCustomSkill}
+                className="shrink-0 rounded-lg border border-line px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
+              >
+                Add
+              </button>
+            </div>
+          </div>
 
-          <Field label="Interests (comma separated)">
-            <input
-              className={inputClass}
-              value={interest}
-              onChange={(e) => setInterest(e.target.value)}
-              placeholder="Web development, Data analysis"
-            />
-          </Field>
+        <div>
+  <div className="flex flex-wrap gap-2">
+    {INTERESTS.map((interest) => {
+      const selected = interests.includes(interest);
+      return (
+        <button
+          key={interest}
+          type="button"
+          onClick={() => toggleInterest(interest)}
+          className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
+            selected
+              ? "border-have bg-have text-white"
+              : "border-dashed border-gap bg-white text-gray-700 hover:border-gray-900"
+          }`}
+        >
+          {selected ? "✓ " : "+ "}
+          {interest}
+        </button>
+      );
+    })}
+  </div>
 
-          <Field label="Experience">
-            <textarea
-              rows={3}
+  {interests.filter((i) => !INTERESTS.includes(i)).length > 0 && (
+    <div className="mt-1 flex flex-wrap gap-2">
+      {interests
+        .filter((i) => !INTERESTS.includes(i))
+        .map((interest) => (
+          <button
+            key={interest}
+            type="button"
+            onClick={() => toggleInterest(interest)}
+            className="rounded-full border border-have bg-have px-3.5 py-1.5 text-sm font-medium text-white"
+          >
+            ✓ {interest}
+          </button>
+        ))}
+    </div>
+  )}
+
+  <div className="mt-2 flex gap-2">
+    <input
+      className={inputClass}
+      value={customInterest}
+      onChange={(e) => setCustomInterest(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addCustomInterest();
+        }
+      }}
+      placeholder="Add another interest"
+    />
+    <button
+      type="button"
+      onClick={addCustomInterest}
+      className="shrink-0 rounded-lg border border-line px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
+    >
+      Add
+    </button>
+  </div>
+</div>
+
+          <Field label="Experience (years)">
+            <input
+              type="number"
+              min="0"
+              step="0.5"
               className={inputClass}
               value={experience}
               onChange={(e) => setExperience(e.target.value)}
-              placeholder="Internships, projects, jobs"
+              placeholder="For example, 2"
             />
           </Field>
         </section>
