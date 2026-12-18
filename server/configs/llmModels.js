@@ -30,7 +30,7 @@ export const getModel = async (agent) => {
         case "image":
             return gemini;
         default:
-            return openrouter;
+            return groq;
     }
 
 }

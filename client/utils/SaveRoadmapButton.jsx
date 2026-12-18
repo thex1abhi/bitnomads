@@ -10,7 +10,7 @@ import { getToken } from "../src/features/auth"
 export const looksLikeRoadmap = (text) =>
   text.length > 300 && /(roadmap|phase|month|week)/i.test(text)
 
-export default function SaveRoadmapButton({ content, conversationId }) {
+export default function SaveRoadmapButton({ content, roadmap, conversationId }) {
   const [status, setStatus] = useState("idle") // idle | saving | saved | error
   const [error, setError] = useState("")
 
@@ -23,7 +23,7 @@ export default function SaveRoadmapButton({ content, conversationId }) {
 
       await axios.post(
         `${serverUrl}/api/roadmap/from-message`,
-        { content, conversationId },
+        { content, roadmap, conversationId },
         {
           withCredentials: true,
           headers: { Authorization: `Bearer ${token}` },

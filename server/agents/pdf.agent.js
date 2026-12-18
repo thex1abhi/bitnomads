@@ -59,6 +59,7 @@ export const pdfRag = async (state) => {
         })
         const result = await pdf.getText()
         const text = result.text
+        const userProfileContext = state.userProfileContext || "No authenticated user profile is available."
 
         
         await CheckAgentLimit(state.userId, "pdf")
@@ -66,7 +67,12 @@ export const pdfRag = async (state) => {
         
 
         const messages = [
-            new SystemMessage(SYSTEM_PROMPT),
+            new SystemMessage(`${SYSTEM_PROMPT}
+
+User profile context:
+${userProfileContext}
+
+Use this profile to personalize the career options and roadmap. The resume remains the source of truth for the candidate's employment and education claims. Use the profile for interests, known skills, experience, and missing context, but do not invent any information.`),
             new HumanMessage(
                 `Resume:
 ${text}

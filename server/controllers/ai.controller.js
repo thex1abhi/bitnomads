@@ -2,11 +2,13 @@ import { chatAgent } from "../agents/chatAgent.js"
 import { imageAnalyzer } from "../agents/imageAnalyzer.js"
 import { pdfRag } from "../agents/pdf.agent.js"
 import { createConversation, deleteConversation, getFullConversation, listConversations, ownsConversation } from "../configs/memory.js"
+import { getUserProfileContext } from "../configs/userProfileContext.js"
 
 
 export const chat = async (req, res) => {
   const { prompt, conversationId } = req.body
   const userId = req.user?._id?.toString()
+  const userProfileContext = getUserProfileContext(req.user)
 
   if (!prompt?.trim()) return res.status(400).json({ error: "prompt is required" })
 
@@ -21,8 +23,8 @@ export const chat = async (req, res) => {
     }
   }
 
-  const result = await chatAgent({ prompt, conversationId: id, userId })
-  res.json({ answer: result.aiResponse, conversationId: id })
+  const result = await chatAgent({ prompt, conversationId: id, userId, userProfileContext })
+  res.json({ answer: result.aiResponse, roadmap: result.roadmap, conversationId: id })
 }
 
 export const analyzeImage = async (req, res) => {
@@ -32,6 +34,7 @@ export const analyzeImage = async (req, res) => {
         file: req.file,
         prompt: req.body.prompt,
         userId: req.user?.id,
+        userProfileContext: getUserProfileContext(req.user),
     })
 
     res.json({ answer: result.aiResponse })
@@ -55,6 +58,7 @@ export const analyzePdf = async (req, res) => {
         interests,
         targetRole: req.body.targetRole?.trim() || "",
         userId: req.user?.id,
+        userProfileContext: getUserProfileContext(req.user),
     })
 
     res.json({ answer: result.aiResponse })

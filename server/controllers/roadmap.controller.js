@@ -21,23 +21,39 @@ const toDTO = (doc) => {
 }
 
 export const createFromMessage = async (req, res) => {
-  const content = req.body.content?.trim()
-  if (!content || content.length < 100) {
-    return res.status(400).json({ error: "Message is too short to contain a roadmap" })
-  }
-  if (content.length > 20000) {
-    return res.status(400).json({ error: "Message is too long" })
+  let extracted = req.body.roadmap
+
+  if (!extracted) {
+    const content = req.body.content?.trim()
+    if (!content || content.length < 100) {
+      return res.status(400).json({ error: "Message is too short to contain a roadmap" })
+    }
+    if (content.length > 20000) {
+      return res.status(400).json({ error: "Message is too long" })
+    }
+
+    try {
+      extracted = await extractRoadmap(content)
+    } catch (err) {
+      console.error("extractRoadmap error:", err)
+      return res.status(502).json({ error: "Couldn't process the roadmap. Please try again." })
+    }
   }
 
-  let extracted
-  try {
-    extracted = await extractRoadmap(content)
-  } catch (err) {
-    console.error("extractRoadmap error:", err)
-    return res.status(502).json({ error: "Couldn't process the roadmap. Please try again." })
-  }
-
-  const phases = (extracted.phases || []).filter((p) => p.tasks?.length)
+  const textOrEmpty = (value) => typeof value === "string" ? value.trim() : ""
+  const phases = (extracted?.phases || [])
+    .map((phase) => ({
+      title: textOrEmpty(phase.title) || "Learning phase",
+      timeframe: textOrEmpty(phase.timeframe),
+      goal: textOrEmpty(phase.goal),
+      tasks: (phase.tasks || [])
+        .map((task) => ({
+          title: textOrEmpty(task.title),
+          resource: textOrEmpty(task.resource),
+        }))
+        .filter((task) => task.title),
+    }))
+    .filter((phase) => phase.tasks.length)
   if (!phases.length) {
     return res.status(422).json({ error: "I couldn't find a roadmap in this message." })
   }

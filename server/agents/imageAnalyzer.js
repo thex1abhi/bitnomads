@@ -10,10 +10,14 @@ export const imageAnalyzer = async (state) => {
         const llm = await getModel("image")
         const imageBuffer = await fs.readFile(state.file.path)
         const base64Image = imageBuffer.toString("base64")
+        const userProfileContext = state.userProfileContext || "No authenticated user profile is available."
 
         const messages = [
             new SystemMessage(
                 `You are an intelligent image analyzer agent.
+Use the authenticated user profile below to personalize explanations and answers when relevant:
+${userProfileContext}
+
 Rules:
 - Analyze only the uploaded image.
 - Answer the user's question accurately.

@@ -13,7 +13,6 @@ const headers = () => {
 }
 
 
-
 const navLinkClass = ({ isActive }) =>
   `rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
     isActive
@@ -21,9 +20,6 @@ const navLinkClass = ({ isActive }) =>
       : "text-muted hover:bg-white hover:text-ink"
   }`
  
-
-// rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold hover:bg-paper
-
 function Navbar() {
   return (
 

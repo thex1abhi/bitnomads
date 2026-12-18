@@ -3,7 +3,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages"
 import { getModel } from "../configs/llmModels.js"
 
 
-const roadmapSchema = z.object({
+export const roadmapSchema = z.object({
   title: z.string().describe("Short roadmap title, max 60 characters"),
   phases: z
     .array(
@@ -34,8 +34,11 @@ Rules:
 
 export const extractRoadmap = async (content) => {
   const llm = await getModel("roadmap")
-  const structured = llm.withStructuredOutput(roadmapSchema)
+  return extractRoadmapWithModel(llm, content)
+}
 
+export const extractRoadmapWithModel = async (llm, content) => {
+  const structured = llm.withStructuredOutput(roadmapSchema)
   return structured.invoke([
     new SystemMessage(SYSTEM_PROMPT),
     new HumanMessage(content),

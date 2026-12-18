@@ -2,6 +2,10 @@ import { AIMessage, HumanMessage, SystemMessage } from "@langchain/core/messages
 import { getMemory, saveExchange } from "../configs/memory.js"
 import { getModel } from "../configs/llmModels.js"
 import { CheckAgentLimit } from "../configs/llmLimits.js"
+import { extractRoadmapWithModel } from "./roadmap.extractor.js"
+
+const looksLikeRoadmap = (text) =>
+    text.length > 300 && /(roadmap|phase|month|week)/i.test(text)
 
 export const chatAgent = async (state) => {
 
@@ -16,9 +20,15 @@ export const chatAgent = async (state) => {
         const searchContext = state.searchResults
             ? `Web search results:\n${JSON.stringify(state.searchResults, null, 2)}`
             : ""
+        const userProfileContext = state.userProfileContext || "No authenticated user profile is available."
 
         const systemPrompt = `You are  a friendly and professional AI career guidance assistant of skillscape website . You help students, freshers, and working professionals with career choices, skills, learning paths, resumes, and job preparation.
  
+
+User profile context:
+${userProfileContext}
+
+Use this profile to personalize career guidance, education advice, skill-gap analysis, roadmaps, and recommendations. Refer to the user's actual skills, experience, interests, and education when they are relevant. Do not invent profile details, and do not expose private profile data such as email unless the user asks.
 
       ${searchContext}
 Scope:
@@ -73,7 +83,19 @@ Formatting (Markdown replies only):
             : response.content.map((c) => c.text ?? "").join("")
 
         await saveExchange(state.conversationId, state.userId, state.prompt, answer)
-        return { ...state, aiResponse: answer }
+
+        let roadmap = null
+        if (looksLikeRoadmap(answer)) {
+            try {
+                const extracted = await extractRoadmapWithModel(llm, answer)
+                const phases = (extracted.phases || []).filter((phase) => phase.tasks?.length)
+                if (phases.length) roadmap = { title: extracted.title, phases }
+            } catch (roadmapError) {
+                console.error("chat roadmap extraction error:", roadmapError)
+            }
+        }
+
+        return { ...state, aiResponse: answer, roadmap }
     } catch (error) {
         return {
             ...state,

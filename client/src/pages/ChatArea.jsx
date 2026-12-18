@@ -301,7 +301,11 @@ export default function ChatArea() {
       }
       setMessages((current) => [
         ...current,
-        { role: "assistant", content: data.answer || "No response was returned." },
+        {
+          role: "assistant",
+          content: data.answer || "No response was returned.",
+          roadmap: data.roadmap || null,
+        },
       ]);
       setFile(null);
       if (fileRef.current) fileRef.current.value = "";
@@ -471,11 +475,12 @@ export default function ChatArea() {
                     <>
                       <MarkdownText text={message.content} />
                       {mode === "chat" &&
-                        looksLikeRoadmap(message.content) &&
+                        (message.roadmap || looksLikeRoadmap(message.content)) &&
                         index > 0 && (
                           <div className="mt-3 border-t border-line pt-3">
                             <SaveRoadmapButton
                               content={message.content}
+                              roadmap={message.roadmap}
                               conversationId={conversationId}
                             />
                           </div>
