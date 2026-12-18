@@ -134,7 +134,7 @@ export default function Home() {
       </section>
 
       {/* How it works */}
-      <section id="how" className="mx-auto max-w-6xl px-4 py-14 sm:px-10 lg:px-16">
+      <section id="how" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14 sm:px-10 lg:px-16">
         <h2 className="mb-8 max-w-[24ch] font-display text-3xl font-bold tracking-tight sm:text-4xl">
           From where you are to where you want to be
         </h2>
@@ -150,7 +150,7 @@ export default function Home() {
       </section>
 
       {/* Features */}
-      <section id="features" className="mx-auto max-w-6xl px-4 py-14 sm:px-10 lg:px-16">
+      <section id="features" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14 sm:px-10 lg:px-16">
         <h2 className="mb-8 max-w-[24ch] font-display text-3xl font-bold tracking-tight sm:text-4xl">
           Built around your profile, not a generic list
         </h2>
@@ -165,7 +165,7 @@ export default function Home() {
       </section>
 
       {/* Roadmap */}
-      <section id="roadmap" className="mx-auto max-w-6xl px-4 py-14 sm:px-10 lg:px-16">
+      <section id="roadmap" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-14 sm:px-10 lg:px-16">
         <h2 className="mb-8 max-w-[24ch] font-display text-3xl font-bold tracking-tight sm:text-4xl">
           A sample roadmap: Get Job-ready in 6 months
         </h2>

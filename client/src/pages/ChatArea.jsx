@@ -110,14 +110,13 @@ export default function ChatArea() {
     {
       role: "assistant",
       content:
-        "Hi! I can chat with you, analyze an image, or review a resume PDF. Choose a mode and start.",
+        "Hi! I'm your AI Career Guide, Feel free to ask anything ",
     },
   ]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [conversationId, setConversationId] = useState(
-    () => crypto.randomUUID?.() || `chat-${Date.now()}`,
-  );
+  const [conversationId, setConversationId] = useState(null);
+  const [conversations, setConversations] = useState([]);
   const fileRef = useRef(null);
   const messagesRef = useRef(null);
   const user = getUser();
@@ -129,13 +128,80 @@ export default function ChatArea() {
     });
   }, [messages, loading]);
 
+
+  const openConversation = async (id) => {
+    const token = getToken();
+    if (!token || !id) return;
+
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch(`${serverUrl}/api/agents/conversations/${id}`, {
+        credentials: "include",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to load conversation.");
+
+      setConversationId(id);
+      setMessages(data.messages?.length
+        ? data.messages.map(({ role, content }) => ({ role, content }))
+        : [{ role: "assistant", content: "No messages in this chat yet." }]);
+    } catch (historyError) {
+      setError(historyError.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const token = getToken();
+    if (!token) return;
+
+    const loadConversations = async () => {
+      try {
+        const response = await fetch(`${serverUrl}/api/agents/conversations`, {
+          credentials: "include",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Unable to load chat history.");
+
+        setConversations(data.conversations || []);
+        if (data.conversations?.length) {
+          await openConversation(data.conversations[0].conversationId);
+        }
+      } catch (historyError) {
+        setError(historyError.message);
+      }
+    };
+
+    loadConversations();
+  }, []);
+
+
   const changeMode = (nextMode) => {
     setMode(nextMode);
     setError("");
     setFile(null);
   };
 
-  const clearChat = () => {
+  const clearChat = async () => {
+    const token = getToken();
+    if (token && conversationId) {
+      try {
+        await fetch(`${serverUrl}/api/agents/conversations/${conversationId}`, {
+          method: "DELETE",
+          credentials: "include",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setConversations((current) =>
+          current.filter((conversation) => conversation.conversationId !== conversationId),
+        );
+      } catch {
+        setError("Unable to delete the saved conversation.");
+      }
+    }
     setMessages([
       {
         role: "assistant",
@@ -144,7 +210,7 @@ export default function ChatArea() {
     ]);
     setPrompt("");
     setFile(null);
-    setConversationId(crypto.randomUUID?.() || `chat-${Date.now()}`);
+    setConversationId(null);
   };
 
   const sendMessage = async () => {
@@ -228,10 +294,9 @@ export default function ChatArea() {
   };
 
   return (
-    <main className="mx-auto flex min-h-auto max-w-7xl flex-col px-4 py-5 sm:px-10 lg:px-16">
+    <main className="mx-auto flex h-[calc(100dvh-65px)] max-w-7xl flex-col overflow-hidden px-4 py-5 sm:px-10 lg:px-12">
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
-          {/* <p className="text-sm font-semibold text-accent">SkillScape Assistant</p> */}
           <h1 className="font-display text-3xl font-extrabold">Assistant </h1>
         </div>
         <button
@@ -244,7 +309,7 @@ export default function ChatArea() {
         </button>
       </div>
 
-      <section className="grid min-h-0 flex-1 overflow-hidden rounded-2xl border border-line bg-white lg:grid-cols-[240px_minmax(0,1fr)]">
+      <section className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-2xl border border-line bg-white lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-1">
         <aside className="border-b border-line p-3 lg:border-b-0 lg:border-r">
           <div className="grid grid-cols-3 gap-2 lg:grid-cols-1">
             {modes.map(({ id, label, icon: Icon }) => (
@@ -252,11 +317,10 @@ export default function ChatArea() {
                 key={id}
                 type="button"
                 onClick={() => changeMode(id)}
-                className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition lg:justify-start ${
-                  mode === id
-                    ? "bg-accent text-white"
-                    : "border border-transparent text-muted hover:border-line hover:bg-paper"
-                }`}
+                className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition lg:justify-start ${mode === id
+                  ? "bg-accent text-white"
+                  : "border border-transparent text-muted hover:border-line hover:bg-paper"
+                  }`}
               >
                 <Icon className="shrink-0" />
                 {label}
@@ -264,7 +328,31 @@ export default function ChatArea() {
             ))}
           </div>
 
-          <div className="mt-3 hidden border-t border-line pt-3 lg:block">
+          {conversations.length > 0 && (
+            <div className="mt-3 hidden border-t border-line pt-3 lg:block">
+              <p className="mb-2 px-2 text-xs font-bold uppercase tracking-wide text-muted">
+                Chat history
+              </p>
+              <div className="max-h-72 space-y-1 overflow-y-auto">
+                {conversations.map((conversation) => (
+                  <button
+                    key={conversation.conversationId}
+                    type="button"
+                    onClick={() => openConversation(conversation.conversationId)}
+                    className={`w-full truncate rounded-lg px-3 py-2 text-left text-sm ${conversationId === conversation.conversationId
+                      ? "bg-accent/10 font-semibold text-accent"
+                      : "text-muted hover:bg-paper"
+                      }`}
+                    title={conversation.title}
+                  >
+                    {conversation.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className=" hidden border-t mt-60 border-line pt-3 lg:block">
             {user ? (
               <div className="flex items-center gap-2 text-sm text-muted">
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-have text-white">
@@ -276,7 +364,7 @@ export default function ChatArea() {
                 </div>
               </div>
             ) : (
-              <div className="rounded-xl bg-paper p-3 text-sm text-muted">
+              <div className="  rounded-xl bg-paper p-3 text-sm text-muted">
                 <p className="mb-2">Guest chat is available.</p>
                 <Link to="/login" className="font-semibold text-accent">
                   Login to save history
@@ -286,7 +374,7 @@ export default function ChatArea() {
           </div>
         </aside>
 
-        <div className="flex min-h-[560px] min-w-0 flex-col lg:min-h-[620px]">
+        <div className="flex min-h-0 min-w-0 flex-col">
           <div
             ref={messagesRef}
             className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6"
@@ -297,11 +385,10 @@ export default function ChatArea() {
                 className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[88%] rounded-2xl px-4 py-3 sm:max-w-[75%] ${
-                    message.role === "user"
-                      ? "bg-accent text-white"
-                      : "border border-line bg-paper"
-                  }`}
+                  className={`max-w-[88%] rounded-2xl px-4 py-3 sm:max-w-[75%] ${message.role === "user"
+                    ? "bg-accent text-white"
+                    : "border border-line bg-paper"
+                    }`}
                 >
                   {message.role === "user" ? (
                     <p className="whitespace-pre-wrap text-sm leading-6">{message.content}</p>
@@ -341,9 +428,8 @@ export default function ChatArea() {
               />
               <label
                 htmlFor="chat-file"
-                className={`flex cursor-pointer items-center gap-3 rounded-xl border border-dashed px-4 py-3 text-sm ${
-                  file ? "border-have bg-have/5" : "border-line bg-paper text-muted"
-                }`}
+                className={`flex cursor-pointer items-center gap-3 rounded-xl border border-dashed px-4 py-3 text-sm ${file ? "border-have bg-have/5" : "border-line bg-paper text-muted"
+                  }`}
               >
                 <FiPaperclip className="text-lg" />
                 <span className="min-w-0 truncate">

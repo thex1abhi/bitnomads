@@ -15,3 +15,8 @@
 body {
   @apply bg-paper text-ink font-sans;
 }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}

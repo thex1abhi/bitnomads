@@ -1,23 +1,28 @@
-import { randomUUID } from "node:crypto"
 import { chatAgent } from "../agents/chatAgent.js"
 import { imageAnalyzer } from "../agents/imageAnalyzer.js"
 import { pdfRag } from "../agents/pdf.agent.js"
+import { createConversation, deleteConversation, getFullConversation, listConversations, ownsConversation } from "../configs/memory.js"
 
 
 export const chat = async (req, res) => {
-    const { prompt, conversationId } = req.body
-    if (!prompt?.trim()) {
-        return res.status(400).json({ error: "prompt is required" })
+  const { prompt, conversationId } = req.body
+  const userId = req.user?._id?.toString()
+
+  if (!prompt?.trim()) return res.status(400).json({ error: "prompt is required" })
+
+  let id = conversationId
+  if (userId) {
+    if (id) {
+      if (!(await ownsConversation(id, userId))) {
+        return res.status(404).json({ error: "Conversation not found" })
+      }
+    } else {
+      id = await createConversation(userId, prompt)
     }
+  }
 
-    const id = conversationId || randomUUID()
-    const result = await chatAgent({
-        prompt,
-        conversationId: id,
-        userId: req.user?.id,
-    })
-
-    res.json({ answer: result.aiResponse, conversationId: id })
+  const result = await chatAgent({ prompt, conversationId: id, userId })
+  res.json({ answer: result.aiResponse, conversationId: id })
 }
 
 export const analyzeImage = async (req, res) => {
@@ -45,4 +50,21 @@ export const analyzePdf = async (req, res) => {
     })
 
     res.json({ answer: result.aiResponse })
+} 
+
+
+export const getConversations = async (req, res) => {
+  res.json({ conversations: await listConversations(req.user._id.toString()) })
+}
+
+export const getConversation = async (req, res) => {
+  const messages = await getFullConversation(req.params.id, req.user._id.toString())
+  if (!messages) return res.status(404).json({ error: "Conversation not found" })
+  res.json({ conversationId: req.params.id, messages })
+} 
+
+export const removeConversation = async (req, res) => {
+  const ok = await deleteConversation(req.params.id, req.user._id.toString())
+  if (!ok) return res.status(404).json({ error: "Conversation not found" })
+  res.json({ success: true })
 }
