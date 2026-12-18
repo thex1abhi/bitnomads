@@ -52,10 +52,9 @@ const userSchema = new mongoose.Schema(
             default: 0,
             min: 0
         },
-        interest: {
-            type: String,
-            trim: true,
-            default: ""
+        interests: {
+            type: [String],
+            default: []
         },
         educationalQualification: {
             tenth: {

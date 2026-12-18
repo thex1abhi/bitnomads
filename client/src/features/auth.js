@@ -14,27 +14,6 @@ const readSession = () => {
 export const getUser = () => readSession()?.user ?? null;
 export const getToken = () => readSession()?.token ?? null;
 
-async function post(path, body) {
-    const token = readSession()?.token;
-    const res = await fetch(serverUrl + path, {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-            'Content-Type': 'application/json',
-            ...(token && { Authorization: `Bearer ${token}` }),
-        },
-        body: body && JSON.stringify(body),
-    });
-
-    let data = {};
-    try {
-        data = await res.json();
-    } catch {
-        /* response had no JSON body */
-    }
-    if (!res.ok) throw new Error(data.message || 'Something went wrong. Please try again.');
-    return data;
-}
 
 function saveSession(data) {
     const user = data.user ?? (data.email ? { name: data.name, email: data.email } : null);

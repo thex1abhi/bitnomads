@@ -24,6 +24,7 @@ const sendToken = (user, statusCode, res) => {
             id: user._id,
             name: user.name,
             email: user.email,
+            interests: Array.isArray(user.interests) ? user.interests : [],
             isProfileComplete: user.isProfileComplete,
         },
     });
@@ -31,7 +32,7 @@ const sendToken = (user, statusCode, res) => {
 
 // POST /api/auth/register
 export const register = async (req, res) => {
-    try { 
+    try {
         const { name, email, password } = req.body;
         if (!name?.trim() || !email || !password) {
             return res.status(400).json({ success: false, message: "Name, email and password are required" });
@@ -81,7 +82,7 @@ export const getMe = async (req, res) => {
 // PUT /api/auth/profile  -> fill in details; isProfileComplete is recalculated automatically
 export const updateProfile = async (req, res) => {
     try {
-        const { skills, experience, interest, educationalQualification } = req.body;
+        const { skills, experience, interests, educationalQualification } = req.body;
         const user = await User.findById(req.user._id);
 
         if (skills !== undefined) user.skills = skills;
@@ -92,7 +93,8 @@ export const updateProfile = async (req, res) => {
             }
             user.experience = normalizedExperience;
         }
-        if (interest !== undefined) user.interest = Array.isArray(interest) ? interest.join(", ") : interest;
+        if (interests !== undefined) user.interests = Array.isArray(interests) ? [...new Set(interests.map((item) => item.trim()).filter(Boolean))]
+            : [];
         if (educationalQualification) {
             const { tenth, twelth, graduation } = educationalQualification;
             const edu = user.educationalQualification;

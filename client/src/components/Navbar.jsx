@@ -102,7 +102,7 @@ function Navbar() {
                 <a href="#how" className="hover:text-ink">How it works</a>
                 <a href="#features" className="hover:text-ink">Features</a>
                 <a href="#roadmap" className="hover:text-ink">Roadmap</a>
-            </nav>
+            </nav> 
             <AuthButton className="cursor-pointer" user={user} onLogout={handleLogout} />
         </header>
     )

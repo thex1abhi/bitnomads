@@ -1,9 +1,12 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages"
 import fs from "fs/promises"
 import { getModel } from "../configs/llmModels.js"
+import { CheckAgentLimit } from "../configs/llmLimits.js"
 
 export const imageAnalyzer = async (state) => {
     try {
+
+        await CheckAgentLimit(state.userId, "image")
         const llm = await getModel("image")
         const imageBuffer = await fs.readFile(state.file.path)
         const base64Image = imageBuffer.toString("base64")

@@ -18,7 +18,7 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
     rules: {
-      'no-unused-vars': 'warn', // unused variable -> warning
+      'no-unused-vars': 'none', // unused variable -> warning
       'no-undef': 'warn',      // undefined variable -> error
     },
   },

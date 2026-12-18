@@ -1,11 +1,14 @@
 import { AIMessage, HumanMessage, SystemMessage } from "@langchain/core/messages"
 import { getMemory, saveExchange } from "../configs/memory.js"
 import { getModel } from "../configs/llmModels.js"
+import { CheckAgentLimit } from "../configs/llmLimits.js"
 
 export const chatAgent = async (state) => {
 
 
     try {
+
+        await CheckAgentLimit(state.userId, "chat")
         const llm = await getModel("chat")
         const history = await getMemory(state.conversationId, state.userId)
 

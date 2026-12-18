@@ -43,9 +43,17 @@ export const analyzePdf = async (req, res) => {
         return res.status(400).json({ error: "prompt is required" })
     }
 
+    const interests = Array.isArray(req.user?.interests)
+        ? req.user.interests
+        : typeof req.user?.interests === "string"
+            ? req.user.interests.split(",").map((item) => item.trim()).filter(Boolean)
+            : []
+
     const result = await pdfRag({
         file: req.file,
         prompt: req.body.prompt,
+        interests,
+        targetRole: req.body.targetRole?.trim() || "",
         userId: req.user?.id,
     })
 

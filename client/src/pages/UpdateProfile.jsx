@@ -99,7 +99,6 @@ export default function UpdateProfilePage() {
 
   const [skills, setSkills] = useState([]);
   const [customSkill, setCustomSkill] = useState("");
-  const [interest, setInterest] = useState("");
   const [experience, setExperience] = useState("");
   const [education, setEducation] = useState(emptyEducation);
   const [loading, setLoading] = useState(false);
@@ -119,7 +118,13 @@ const [customInterest, setCustomInterest] = useState("");
         const user = data.user;
 
         setSkills(Array.isArray(user.skills) ? user.skills : []);
-        setInterest(user.interest || "");
+        setInterests(
+          Array.isArray(user.interests)
+            ? user.interests
+            : typeof user.interests === "string"
+              ? user.interests.split(",").map((item) => item.trim()).filter(Boolean)
+              : []
+        );
         setExperience(
           user.experience !== undefined && user.experience !== null
             ? String(user.experience)
@@ -213,7 +218,7 @@ const addCustomInterest = () => {
     const payload = {};
     if (skills.length) payload.skills = skills;
     else payload.skills = [];
-    if (interest.trim()) payload.interest = interest.trim();
+    payload.interests = interests;
     if (experience.trim()) payload.experience = Number(experience);
     if (Object.keys(educationalQualification).length) {
       payload.educationalQualification = Object.fromEntries(
@@ -258,7 +263,7 @@ const addCustomInterest = () => {
               isProfileComplete: data.user.isProfileComplete,
               skills: data.user.skills,
               experience: data.user.experience,
-              interest: data.user.interest,
+              interests: data.user.interests,
               educationalQualification: data.user.educationalQualification,
             },
           })

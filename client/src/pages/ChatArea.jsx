@@ -7,11 +7,14 @@ import {
   FiMessageCircle,
   FiPaperclip,
   FiSend,
+  FiPlus,
+  FiSearch,
   FiTrash2,
   FiUser,
 } from "react-icons/fi";
 import { serverUrl } from "../App";
 import { getToken, getUser } from "../features/auth";
+import SaveRoadmapButton, { looksLikeRoadmap } from "../../utils/SaveRoadmapButton";
 
 const modes = [
   { id: "chat", label: "Chat", icon: FiMessageCircle },
@@ -106,6 +109,7 @@ export default function ChatArea() {
   const [mode, setMode] = useState("chat");
   const [prompt, setPrompt] = useState("");
   const [file, setFile] = useState(null);
+  const [targetRole, setTargetRole] = useState("");
   const [messages, setMessages] = useState([
     {
       role: "assistant",
@@ -117,9 +121,13 @@ export default function ChatArea() {
   const [error, setError] = useState("");
   const [conversationId, setConversationId] = useState(null);
   const [conversations, setConversations] = useState([]);
+  const [chatSearch, setChatSearch] = useState("");
   const fileRef = useRef(null);
   const messagesRef = useRef(null);
   const user = getUser();
+  const filteredConversations = conversations.filter((conversation) =>
+    conversation.title?.toLowerCase().includes(chatSearch.trim().toLowerCase()),
+  );
 
   useEffect(() => {
     messagesRef.current?.scrollTo({
@@ -168,9 +176,6 @@ export default function ChatArea() {
         if (!response.ok) throw new Error(data.error || "Unable to load chat history.");
 
         setConversations(data.conversations || []);
-        if (data.conversations?.length) {
-          await openConversation(data.conversations[0].conversationId);
-        }
       } catch (historyError) {
         setError(historyError.message);
       }
@@ -179,11 +184,27 @@ export default function ChatArea() {
     loadConversations();
   }, []);
 
+  const startNewChat = () => {
+    setConversationId(null);
+    setMessages([
+      {
+        role: "assistant",
+        content: "Hi! I'm your AI Career Guide, Feel free to ask anything ",
+      },
+    ]);
+    setPrompt("");
+    setFile(null);
+    setError("");
+    setChatSearch("");
+    setMode("chat");
+    setTargetRole("");
+  };
 
   const changeMode = (nextMode) => {
     setMode(nextMode);
     setError("");
     setFile(null);
+    if (nextMode !== "pdf") setTargetRole("");
   };
 
   const clearChat = async () => {
@@ -202,15 +223,7 @@ export default function ChatArea() {
         setError("Unable to delete the saved conversation.");
       }
     }
-    setMessages([
-      {
-        role: "assistant",
-        content: "Chat cleared. What would you like to explore?",
-      },
-    ]);
-    setPrompt("");
-    setFile(null);
-    setConversationId(null);
+    startNewChat();
   };
 
   const sendMessage = async () => {
@@ -258,6 +271,7 @@ export default function ChatArea() {
         const form = new FormData();
         form.append("file", file);
         form.append("prompt", text || "Analyze this image");
+        if (mode === "pdf") form.append("targetRole", targetRole);
         response = await fetch(`${serverUrl}/api/agents/${mode}`, {
           method: "POST",
           credentials: "include",
@@ -271,7 +285,19 @@ export default function ChatArea() {
         throw new Error(data.message || data.error || "Unable to generate a response.");
       }
 
-      if (data.conversationId) setConversationId(data.conversationId);
+      if (data.conversationId) {
+        setConversationId(data.conversationId);
+        if (token) {
+          const historyResponse = await fetch(`${serverUrl}/api/agents/conversations`, {
+            credentials: "include",
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const historyData = await historyResponse.json();
+          if (historyResponse.ok) {
+            setConversations(historyData.conversations || []);
+          }
+        }
+      }
       setMessages((current) => [
         ...current,
         { role: "assistant", content: data.answer || "No response was returned." },
@@ -294,24 +320,70 @@ export default function ChatArea() {
   };
 
   return (
-    <main className="mx-auto flex h-[calc(100dvh-65px)] max-w-7xl flex-col overflow-hidden px-4 py-5 sm:px-10 lg:px-12">
+    <main className="mx-auto flex h-[calc(100dvh-15px)] max-w-7xl flex-col overflow-hidden px-4 py-5 sm:px-10 lg:px-12">
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-extrabold">Assistant </h1>
         </div>
-        <button
-          type="button"
-          onClick={clearChat}
-          className="flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold hover:bg-paper"
-        >
-          <FiTrash2 />
-          <span className="hidden sm:inline">Clear</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/"
+            className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold hover:bg-paper"
+          >
+            Home
+          </Link>
+          <Link
+            to="/dashboard"
+            className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold text-accent hover:bg-paper"
+          >
+            Dashboard
+          </Link>
+          <button
+            type="button"
+            onClick={clearChat}
+            className="flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold hover:bg-paper"
+          >
+            <FiTrash2 />
+            <span className="hidden sm:inline">Clear</span>
+          </button>
+        </div>
       </div>
 
       <section className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-2xl border border-line bg-white lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-1">
-        <aside className="border-b border-line p-3 lg:border-b-0 lg:border-r">
-          <div className="grid grid-cols-3 gap-2 lg:grid-cols-1">
+        <aside className="flex min-h-0 flex-col border-b border-line p-3 lg:border-b-0 lg:border-r">
+          <div className="flex items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-white px-3">
+              <FiSearch className="shrink-0 text-muted" />
+              <input
+                value={chatSearch}
+                onChange={(event) => setChatSearch(event.target.value)}
+                placeholder="Search chats"
+                aria-label="Search chats"
+                className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={startNewChat}
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-white transition hover:brightness-110"
+              title="Start a new chat"
+              aria-label="Start a new chat"
+            >
+              <FiPlus />
+            </button>
+          </div>
+          {chatSearch.trim() && (
+            <button
+              type="button"
+              onClick={startNewChat}
+              className="mt-2 flex items-center gap-2 rounded-xl border border-accent/20 bg-accent/5 px-3 py-2 text-left text-sm font-semibold text-accent"
+            >
+              <FiPlus className="shrink-0" />
+              <span className="truncate">Start new chat{` "${chatSearch.trim()}"`}</span>
+            </button>
+          )}
+
+          <div className="mt-3 grid grid-cols-3 gap-2 lg:grid-cols-1">
             {modes.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -328,13 +400,13 @@ export default function ChatArea() {
             ))}
           </div>
 
-          {conversations.length > 0 && (
-            <div className="mt-3 hidden border-t border-line pt-3 lg:block">
+          {filteredConversations.length > 0 && (
+            <div className="mt-3 hidden min-h-0 flex-1 flex-col border-t border-line pt-3 lg:flex">
               <p className="mb-2 px-2 text-xs font-bold uppercase tracking-wide text-muted">
                 Chat history
               </p>
-              <div className="max-h-72 space-y-1 overflow-y-auto">
-                {conversations.map((conversation) => (
+              <div className="min-h-0 space-y-1 overflow-y-auto">
+                {filteredConversations.map((conversation) => (
                   <button
                     key={conversation.conversationId}
                     type="button"
@@ -352,7 +424,7 @@ export default function ChatArea() {
             </div>
           )}
 
-          <div className=" hidden border-t mt-60 border-line pt-3 lg:block">
+          <div className="mt-auto hidden border-t border-line pt-3 lg:block">
             {user ? (
               <div className="flex items-center gap-2 text-sm text-muted">
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-have text-white">
@@ -364,7 +436,7 @@ export default function ChatArea() {
                 </div>
               </div>
             ) : (
-              <div className="  rounded-xl bg-paper p-3 text-sm text-muted">
+              <div className="rounded-xl bg-paper p-3 text-sm text-muted">
                 <p className="mb-2">Guest chat is available.</p>
                 <Link to="/login" className="font-semibold text-accent">
                   Login to save history
@@ -393,7 +465,19 @@ export default function ChatArea() {
                   {message.role === "user" ? (
                     <p className="whitespace-pre-wrap text-sm leading-6">{message.content}</p>
                   ) : (
-                    <MarkdownText text={message.content} />
+                    <>
+                      <MarkdownText text={message.content} />
+                      {mode === "chat" &&
+                        looksLikeRoadmap(message.content) &&
+                        index > 0 && (
+                          <div className="mt-3 border-t border-line pt-3">
+                            <SaveRoadmapButton
+                              content={message.content}
+                              conversationId={conversationId}
+                            />
+                          </div>
+                        )}
+                    </>
                   )}
                 </div>
               </div>
@@ -415,6 +499,15 @@ export default function ChatArea() {
 
           {mode !== "chat" && (
             <div className="mx-4 mb-2 sm:mx-6">
+              {mode === "pdf" && (
+                <input
+                  type="text"
+                  value={targetRole}
+                  onChange={(event) => setTargetRole(event.target.value)}
+                  placeholder="Target role (optional)"
+                  className="mb-2 h-10 w-full rounded-lg border border-line bg-white px-3 text-sm outline-none focus:border-accent"
+                />
+              )}
               <input
                 ref={fileRef}
                 type="file"

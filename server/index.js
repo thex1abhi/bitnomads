@@ -5,6 +5,7 @@ import cors from "cors"
 import { connectDB } from "./configs/connectDb.js"
 import authRouter from "./routes/auth.routes.js"
 import aiRouter from "./routes/ai.routes.js"
+import roadmapRouter from "./routes/roadmap.routes.js"
 dotenv.config()
 
 const app = express()
@@ -13,16 +14,17 @@ app.use(cors({
     credentials: true
 }
 ))
-const PORT = process.env.PORT
+const PORT = process.env.PORT || 3000
 
 app.use(express.json())
 app.use(cookieParser())
 app.get("/", (req, res) => {
     res.json("Hello from server ")
-}) 
+})
 
 app.use("/api/auth", authRouter);
 app.use("/api/agents", aiRouter)
+app.use("/api/roadmap", roadmapRouter)
 
 
 app.listen(PORT, () => {

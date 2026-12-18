@@ -2,6 +2,7 @@ import fs from "fs"
 import { PDFParse } from "pdf-parse"
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { getModel } from "../configs/llmModels.js";
+import { CheckAgentLimit } from "../configs/llmLimits.js";
 
 const SYSTEM_PROMPT = `You are a professional career counselor and resume analysis agent.
 
@@ -59,7 +60,10 @@ export const pdfRag = async (state) => {
         const result = await pdf.getText()
         const text = result.text
 
+        
+        await CheckAgentLimit(state.userId, "pdf")
         const llm = await getModel("pdf")
+        
 
         const messages = [
             new SystemMessage(SYSTEM_PROMPT),
