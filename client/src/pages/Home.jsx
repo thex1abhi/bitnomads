@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import {  useState } from 'react';
 import { getUser, logout } from '../features/auth.js';
+import { Link } from 'react-router-dom';
 
 const ROLES = {
   'Data Analyst': ['SQL', 'Excel', 'Python', 'Statistics', 'Power BI', 'Communication'],
@@ -24,60 +24,14 @@ const FEATURES = [
 ];
 
 const ROADMAP = [
-  ['Month 1–2', 'SQL and spreadsheets for analysis'],
-  ['Month 3', 'Data cleaning with Python and pandas'],
-  ['Month 4', 'Dashboards in Power BI or Tableau'],
-  ['Month 5', 'Statistics and A/B testing basics'],
-  ['Month 6', 'Portfolio project and interview practice'],
+  ['Month 1', 'Learn the fundamentals and key terminology'],
+  ['Month 2', 'Get hands-on with the core tools and daily workflows'],
+  ['Month 3', 'Build intermediate skills through guided practice'],
+  ['Month 4', 'Apply what you know in a real or simulated project'],
+  ['Month 5', 'Get feedback, fill gaps, and learn adjacent skills'],
+  ['Month 6', 'Build a portfolio or showcase and prepare for interviews'],
 ];
 
-function AuthButton({ user, onLogout }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const close = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
-  }, []);
-
-  if (!user) {
-    return (
-      <Link to="/login" className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110">
-        Login
-      </Link>
-    );
-  }
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3 text-sm font-semibold"
-      >
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-accent font-bold text-white">
-          {user.name.charAt(0).toUpperCase()}
-        </span>
-        <span className="hidden max-w-32 truncate sm:block">{user.name}</span>
-      </button>
-
-      {open && (
-        <div className="absolute right-0 top-full z-20 mt-2 flex w-64 flex-col rounded-xl border border-line bg-white p-4 shadow-lg">
-          <strong>{user.name}</strong>
-          <span className="mb-3 break-all text-sm text-muted">{user.email}</span>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="rounded-lg border border-line px-4 py-2 text-sm font-semibold hover:bg-paper"
-          >
-            Logout
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
 
 function SkillCheck() {
   const [role, setRole] = useState('Data Analyst');
@@ -111,9 +65,8 @@ function SkillCheck() {
             key={s}
             type="button"
             onClick={() => toggle(s)}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-medium ${
-              owned.includes(s) ? 'border border-have bg-have text-white' : 'border border-dashed border-gap'
-            }`}
+            className={`rounded-full px-3.5 py-1.5 text-sm font-medium ${owned.includes(s) ? 'border border-have bg-have text-white' : 'border border-dashed border-gap'
+              }`}
           >
             {s}
           </button>
@@ -149,25 +102,12 @@ function SkillCheck() {
 }
 
 export default function Home() {
-  const [user, setUser] = useState(getUser);
-
-  const handleLogout = () => {
-    logout();
-    setUser(null);
-  };
+     const [user, setUser] = useState(getUser); 
 
   return (
     <div className="min-h-screen scroll-smooth">
-      {/* Navbar */}
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-paper px-4 py-4 sm:px-10 lg:px-16">
-        <Link to="/" className="font-display text-2xl font-extrabold tracking-tight">SkillScape</Link>
-        <nav className="hidden gap-7 font-medium text-muted md:flex">
-          <a href="#how" className="hover:text-ink">How it works</a>
-          <a href="#features" className="hover:text-ink">Features</a>
-          <a href="#roadmap" className="hover:text-ink">Roadmap</a>
-        </nav>
-        <AuthButton user={user} onLogout={handleLogout} />
-      </header>
+      
+     
 
       {/* Hero */}
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-12 sm:px-10 md:py-24 lg:grid-cols-[1.05fr_1fr] lg:px-16">
@@ -225,7 +165,7 @@ export default function Home() {
       {/* Roadmap */}
       <section id="roadmap" className="mx-auto max-w-6xl px-4 py-14 sm:px-10 lg:px-16">
         <h2 className="mb-8 max-w-[24ch] font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          A sample roadmap: Data Analyst in 6 months
+          A sample roadmap: Get Job-ready in 6 months
         </h2>
         <div className="ml-2 border-l-2 border-line">
           {ROADMAP.map(([when, what]) => (
@@ -250,11 +190,21 @@ export default function Home() {
           </Link>
         )}
       </section>
+      <footer className="bg-[#101a22] py-[20px] text-[#dbe4ea]">
+        <div className="  mx-auto  w-[92%] max-w-[1120px]">
+          <div className="flex items-center gap-4 ">
+            <img src="./favicon.png " alt="footer-png" className='w-14 h-14 object-cover ' />
+            <b>SkillScape</b>
+          </div>
+          <div className="flex items-center justify-between">
 
-      <footer className="flex flex-wrap justify-between gap-2 px-4 py-6 text-sm text-muted sm:px-10 lg:px-16">
-        <span>SkillScape</span>
-        <span>AI career guidance and skill gap analysis</span>
+            <p className="text-[#a9b7c1]">AI career guidance and skill gap analysis</p>
+            <small className="text-[#a9b7c1]">© 2026 SkillScape. All rights reserved.</small>
+          </div>
+        </div>
+
       </footer>
+
     </div>
   );
 }

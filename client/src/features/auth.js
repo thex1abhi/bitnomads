@@ -12,10 +12,11 @@ const readSession = () => {
 };
 
 export const getUser = () => readSession()?.user ?? null;
+export const getToken = () => readSession()?.token ?? null;
 
 async function post(path, body) {
     const token = readSession()?.token;
-    const res = await fetch(SERVER_URL + path, {
+    const res = await fetch(serverUrl + path, {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -42,20 +43,27 @@ function saveSession(data) {
 }
 
 export async function register({ name, email, password }) {
-    const res = await axios.post(serverUrl + "/api/auth/register", { name, email, password });
+    const res = await axios.post(serverUrl + "/api/auth/register", { name, email, password }, {
+        withCredentials: true,
+    });
     const data = res.data;
     saveSession(data);
 }
 
 export async function login({ email, password }) {
-    const res = await axios.post(serverUrl + "/api/auth/login", { email, password });
+    const res = await axios.post(serverUrl + "/api/auth/login", { email, password }, {
+        withCredentials: true,
+    });
     const data = res.data;
     saveSession(data);
 }
 
 export async function logout() {
     try {
-        await axios.post(serverUrl + "/api/auth/logout");
+        await axios.post(serverUrl + "/api/auth/logout", {}, {
+            withCredentials: true,
+            headers: getToken() ? { Authorization: `Bearer ${getToken()}` } : {},
+        });
     } finally {
         localStorage.removeItem(SESSION_KEY);
     }

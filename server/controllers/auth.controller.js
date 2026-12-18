@@ -85,14 +85,33 @@ export const updateProfile = async (req, res) => {
         const user = await User.findById(req.user._id);
 
         if (skills !== undefined) user.skills = skills;
-        if (experience !== undefined) user.experience = experience;
-        if (interest !== undefined) user.interest = interest;
+        if (experience !== undefined) {
+            const normalizedExperience = Number(experience);
+            if (!Number.isFinite(normalizedExperience) || normalizedExperience < 0) {
+                return res.status(400).json({ success: false, message: "Experience must be a non-negative number" });
+            }
+            user.experience = normalizedExperience;
+        }
+        if (interest !== undefined) user.interest = Array.isArray(interest) ? interest.join(", ") : interest;
         if (educationalQualification) {
             const { tenth, twelth, graduation } = educationalQualification;
             const edu = user.educationalQualification;
-            if (tenth) edu.tenth = { ...edu.tenth?.toObject?.(), ...tenth };
-            if (twelth) edu.twelth = { ...edu.twelth?.toObject?.(), ...twelth };
-            if (graduation) edu.graduation = { ...edu.graduation?.toObject?.(), ...graduation };
+            const normalizeEducation = (section) => ({
+                institution: section.institution ?? section.school ?? section.college,
+                board: section.board,
+                percentage: section.percentage,
+                yearOfPassing: section.yearOfPassing ?? section.year,
+            });
+            if (tenth) edu.tenth = { ...edu.tenth?.toObject?.(), ...normalizeEducation(tenth) };
+            if (twelth) edu.twelth = { ...edu.twelth?.toObject?.(), ...normalizeEducation(twelth) };
+            if (graduation) {
+                edu.graduation = {
+                    ...edu.graduation?.toObject?.(),
+                    ...normalizeEducation(graduation),
+                    degree: graduation.degree,
+                    specialization: graduation.specialization,
+                };
+            }
         }
 
         await user.save();
