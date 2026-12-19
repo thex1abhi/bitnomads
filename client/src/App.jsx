@@ -46,6 +46,15 @@ function App() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/chat" element={<ChatArea />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/update-profile"
             element={
@@ -55,18 +64,6 @@ function App() {
             }
           />
         </Route>
-      </Routes>
-
-      <Routes>
-        <Route path="/chat" element={<ChatArea />} />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
       </Routes>
     </>
 

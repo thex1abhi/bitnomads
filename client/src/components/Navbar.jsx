@@ -2,11 +2,12 @@
 
 import React from "react";
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { getUser, logout } from "../features/auth";
 import { useRef } from "react";
 import { useEffect } from "react";
 import { toast } from "react-toastify";
+import { FiMenu, FiX } from "react-icons/fi";
 
 
 function AuthButton({ user, onLogout }) {
@@ -82,11 +83,13 @@ function AuthButton({ user, onLogout }) {
 function Navbar() {
 
     const [user, setUser] = useState(getUser);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
 
     useEffect(() => {
         setUser(getUser());
+        setMobileMenuOpen(false);
     }, [location.pathname]);
 
     const handleLogout = () => {
@@ -96,22 +99,99 @@ function Navbar() {
         setUser(null);
     };
     return (
-        <header className="sticky top-0 z-10 flex h-[72px] items-center justify-between border-b border-line bg-paper px-4 sm:px-10 lg:px-16">
+        <header className="relative sticky top-0 z-50 flex h-[72px] items-center justify-between border-b border-line bg-paper px-4 sm:px-10 lg:px-16">
             <Link to="/" className="font-display text-2xl font-extrabold tracking-tight">SkillScape</Link>
-            <nav className="hidden gap-7 font-medium text-muted md:flex">
-                <button 
-                onClick={()=>navigate("/chat")}
-                className="cursor-pointer hover:text-ink ">
-           Chat
-                </button>
-              <button 
-                onClick={()=>navigate("/dashboard")}
-                className="cursor-pointer hover:text-ink ">
-           Dashboard
-                </button>
-                <a href="#trendingjobs" className="hover:text-ink">Trending Jobs </a>
+            <nav className="hidden items-center gap-1 md:flex sm:gap-2">
+                <NavLink
+                    to="/"
+                    className={({ isActive }) =>
+                        `rounded-lg px-2 py-2 text-sm font-semibold transition-colors sm:px-3 ${isActive ? "bg-white text-accent shadow-sm" : "text-muted hover:text-ink"}`
+                    }
+                >
+                    Home
+                </NavLink>
+                <NavLink
+                    to="/chat"
+                    className={({ isActive }) =>
+                        `rounded-lg px-2 py-2 text-sm font-semibold transition-colors sm:px-3 ${isActive ? "bg-white text-accent shadow-sm" : "text-muted hover:text-ink"}`
+                    }
+                >
+                    Chat
+                </NavLink>
+                <NavLink
+                    to="/dashboard"
+                    className={({ isActive }) =>
+                        `rounded-lg px-2 py-2 text-sm font-semibold transition-colors sm:px-3 ${isActive ? "bg-white text-accent shadow-sm" : "text-muted hover:text-ink"}`
+                    }
+                >
+                    Dashboard
+                </NavLink>
             </nav>
-            <AuthButton className="cursor-pointer" user={user} onLogout={handleLogout} />
+            <div className="flex items-center gap-2">
+                <div className="hidden md:block">
+                    <AuthButton user={user} onLogout={handleLogout} />
+                </div>
+                <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen((open) => !open)}
+                    className="grid h-10 w-10 place-items-center rounded-lg border border-line bg-white text-ink md:hidden"
+                    aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                    aria-expanded={mobileMenuOpen}
+                >
+                    {mobileMenuOpen ? <FiX /> : <FiMenu />}
+                </button>
+            </div>
+
+            {mobileMenuOpen && (
+                <div className="absolute left-0 right-0 top-full border-b border-line bg-white p-4 shadow-lg md:hidden">
+                    <nav className="mx-auto flex max-w-7xl flex-col gap-2">
+                        <NavLink
+                            to="/"
+                            className={({ isActive }) =>
+                                `rounded-lg px-3 py-3 text-sm font-semibold ${isActive ? "bg-accent/10 text-accent" : "text-muted"}`
+                            }
+                        >
+                            Home
+                        </NavLink>
+                        <NavLink
+                            to="/chat"
+                            className={({ isActive }) =>
+                                `rounded-lg px-3 py-3 text-sm font-semibold ${isActive ? "bg-accent/10 text-accent" : "text-muted"}`
+                            }
+                        >
+                            Chat
+                        </NavLink>
+                        <NavLink
+                            to="/dashboard"
+                            className={({ isActive }) =>
+                                `rounded-lg px-3 py-3 text-sm font-semibold ${isActive ? "bg-accent/10 text-accent" : "text-muted"}`
+                            }
+                        >
+                            Dashboard
+                        </NavLink>
+                        <div className="mt-2 border-t border-line pt-3">
+                            {user ? (
+                                <div className="flex flex-col gap-2">
+                                    <Link to="/update-profile" className="rounded-lg px-3 py-2 text-sm font-semibold text-ink">
+                                        {user.isProfileComplete ? "View profile" : "Complete your profile"}
+                                    </Link>
+                                    <button
+                                        type="button"
+                                        onClick={handleLogout}
+                                        className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white"
+                                    >
+                                        Logout
+                                    </button>
+                                </div>
+                            ) : (
+                                <Link to="/login" className="block rounded-lg bg-accent px-4 py-2 text-center text-sm font-semibold text-white">
+                                    Login
+                                </Link>
+                            )}
+                        </div>
+                    </nav>
+                </div>
+            )}
         </header>
     )
 }
