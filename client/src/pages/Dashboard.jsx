@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, NavLink } from "react-router-dom"
 import { serverUrl } from "../App"
 import axios from "axios"
 import { getToken } from "../features/auth"
@@ -12,6 +12,33 @@ const headers = () => {
   }
 }
 
+
+const navLinkClass = ({ isActive }) =>
+  `rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+    isActive
+      ? "border border-line bg-white text-accent"
+      : "text-muted hover:bg-white hover:text-ink"
+  }`
+ 
+function Navbar() {
+  return (
+
+    <header className="sticky top-0 z-10 flex h-[72px] items-center justify-between border-b border-line bg-paper px-4 sm:px-10 lg:px-16">
+      <Link to="/" className="font-display text-2xl  font-extrabold tracking-tight">SkillScape</Link>
+      <div className="flex items-center   gap-1">
+         <NavLink to="/" className={navLinkClass}>
+          Home
+        </NavLink>
+        <NavLink to="/chat" className={navLinkClass}>
+          Chat
+        </NavLink>
+        <NavLink to="/dashboard" className={navLinkClass}>
+          Dashboard
+        </NavLink>
+      </div>
+    </header >
+  )
+}
 
 function CompletionChart({ done, total }) {
   const remaining = total - done
@@ -97,22 +124,6 @@ const ProgressBar = ({ percent }) => (
   </div>
 )
 
-const ResourceText = ({ value }) => {
-  const match = value.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/)
-  if (!match) return <>{value}</>
-
-  return (
-    <a
-      href={match[2]}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="font-medium text-emerald-700 hover:underline"
-    >
-      {match[1]}
-    </a>
-  )
-}
-
 function RoadmapCard({ roadmap, onToggle, onDelete }) {
   const [open, setOpen] = useState(false)
 
@@ -179,9 +190,7 @@ function RoadmapCard({ roadmap, onToggle, onDelete }) {
                       >
                         {task.title}
                         {task.resource && (
-                          <span className="block text-xs text-slate-500">
-                            📚 <ResourceText value={task.resource} />
-                          </span>
+                          <span className="block text-xs text-slate-500">📚 {task.resource}</span>
                         )}
                       </span>
                     </label>
@@ -595,7 +604,8 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-slate-100">
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-10 lg:px-12">{body}</main>
+      <Navbar />
+      <main className="mx-auto max-w-5xl px-4 py-8">{body}</main>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   FiFileText,
   FiImage,
@@ -117,6 +117,7 @@ export default function ChatArea() {
         "Hi! I'm your AI Career Guide, Feel free to ask anything ",
     },
   ]);
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [conversationId, setConversationId] = useState(null);
@@ -259,6 +260,8 @@ export default function ChatArea() {
       const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       let response;
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 120000);
 
       if (mode === "chat") {
         response = await fetch(`${serverUrl}/api/agents/chat`, {
@@ -266,19 +269,23 @@ export default function ChatArea() {
           credentials: "include",
           headers: { ...headers, "Content-Type": "application/json" },
           body: JSON.stringify({ prompt: text, conversationId }),
+          signal: controller.signal,
         });
       } else {
         const form = new FormData();
         form.append("file", file);
         form.append("prompt", text || "Analyze this image");
         if (mode === "pdf") form.append("targetRole", targetRole);
+        if (conversationId) form.append("conversationId", conversationId);
         response = await fetch(`${serverUrl}/api/agents/${mode}`, {
           method: "POST",
           credentials: "include",
           headers,
           body: form,
+          signal: controller.signal,
         });
       }
+      window.clearTimeout(timeoutId);
 
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -309,7 +316,11 @@ export default function ChatArea() {
       setFile(null);
       if (fileRef.current) fileRef.current.value = "";
     } catch (requestError) {
-      setError(requestError.message);
+      setError(
+        requestError.name === "AbortError"
+          ? "The AI request timed out after 2 minutes. Please try again."
+          : requestError.message,
+      );
     } finally {
       setLoading(false);
     }
@@ -324,17 +335,37 @@ export default function ChatArea() {
   };
 
   return (
-    <main className="mx-auto flex h-[calc(100dvh-72px)] max-w-7xl flex-col overflow-hidden px-4 py-5 sm:px-10 lg:px-12">
-      <div className="mb-4 flex justify-end">
-        <button
-          type="button"
-          onClick={clearChat}
-          className="flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold hover:bg-paper"
-        >
-          <FiTrash2 />
-          <span className="hidden sm:inline">Clear</span>
-        </button>
+    <main className="mx-auto flex h-[calc(100dvh-15px)] max-w-7xl flex-col overflow-hidden px-4 py-5 sm:px-10 lg:px-12">
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <div>
+          <button
+            onClick={() => navigate("/")}
+            className="font-display  cursor-pointer text-3xl font-extrabold">SkillScape </button>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/"
+            className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold hover:bg-paper"
+          >
+            Home
+          </Link>
+          <Link
+            to="/dashboard"
+            className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold text-accent hover:bg-paper"
+          >
+            Dashboard
+          </Link>
+          <button
+            type="button"
+            onClick={clearChat}
+            className="flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold hover:bg-paper"
+          >
+            <FiTrash2 />
+            <span className="hidden sm:inline">Clear</span>
+          </button>
+        </div>
       </div>
+
       <section className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-2xl border border-line bg-white lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-1">
         <aside className="flex min-h-0 flex-col border-b border-line p-3 lg:border-b-0 lg:border-r">
           <div className="flex items-center gap-2">
