@@ -8,9 +8,9 @@ const signToken = (id) =>
     });
 
 const cookieOptions = () => ({
-    httpOnly: true, //false 
-    secure: false, //true
-    sameSite: "strict", // change to  none in production 
+    httpOnly: false, //false 
+    secure: true, //true
+    sameSite: "none", // change to  none in production 
     maxAge: 7 * 24 * 60 * 60 * 1000,
 });
 
