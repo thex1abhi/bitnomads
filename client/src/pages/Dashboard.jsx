@@ -100,6 +100,26 @@ const ProgressBar = ({ percent }) => (
 function RoadmapCard({ roadmap, onToggle, onDelete }) {
   const [open, setOpen] = useState(false)
 
+  const getSafeResourceUrl = (task) => {
+    if (task.resourceUrl) return task.resourceUrl
+    if (!task.resource) return ""
+
+    const markdownUrl = task.resource.match(/\]\((https?:\/\/[^)\s]+)\)/i)
+    if (markdownUrl) return markdownUrl[1]
+
+    const plainUrl = task.resource.match(/https?:\/\/[^\s<>)]+/i)
+    if (plainUrl) return plainUrl[0].replace(/[.,;!?]+$/, "")
+
+    return ""
+  }
+
+  const resourceLabel = (resource) =>
+    resource
+      .replace(/^\[([^\]]+)\]\(https?:\/\/[^)]+\)$/i, "$1")
+      .replace(/https?:\/\/[^\s<>)]+/i, "")
+      .replace(/^[\s\-:]+|[\s\-:]+$/g, "")
+      .trim()
+
   return (
     <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
       <button
@@ -163,7 +183,21 @@ function RoadmapCard({ roadmap, onToggle, onDelete }) {
                       >
                         {task.title}
                         {task.resource && (
-                          <span className="block text-xs text-slate-500">📚 {task.resource}</span>
+                          getSafeResourceUrl(task) ? (
+                            <a
+                              href={getSafeResourceUrl(task)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(event) => event.stopPropagation()}
+                              className="mt-1 block text-xs text-emerald-700 underline decoration-emerald-300 underline-offset-2"
+                            >
+                              📚 {resourceLabel(task.resource) || task.resource}
+                            </a>
+                          ) : (
+                            <span className="mt-1 block text-xs text-slate-500">
+                              📚 {task.resource}
+                            </span>
+                          )
                         )}
                       </span>
                     </label>

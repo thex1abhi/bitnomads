@@ -10,12 +10,31 @@ const progressOf = (tasks) => {
   }
 }
 
+const getResourceUrl = (resource) => {
+  if (typeof resource !== "string") return ""
+
+  const markdownUrl = resource.match(/\]\((https?:\/\/[^)\s]+)\)/i)
+  if (markdownUrl) return markdownUrl[1]
+
+  const plainUrl = resource.match(/https?:\/\/[^\s<>)]+/i)
+  if (plainUrl) return plainUrl[0].replace(/[.,;!?]+$/, "")
+
+  return ""
+}
+
 // adds progress numbers so the frontend doesn't have to calculate them
 const toDTO = (doc) => {
   const r = doc.toObject ? doc.toObject() : doc
   return {
     ...r,
-    phases: r.phases.map((p) => ({ ...p, progress: progressOf(p.tasks) })),
+    phases: r.phases.map((p) => ({
+      ...p,
+      tasks: p.tasks.map((task) => {
+        const plainTask = typeof task.toObject === "function" ? task.toObject() : task
+        return { ...plainTask, resourceUrl: getResourceUrl(plainTask.resource) }
+      }),
+      progress: progressOf(p.tasks),
+    })),
     progress: progressOf(r.phases.flatMap((p) => p.tasks)),
   }
 }
