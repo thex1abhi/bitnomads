@@ -14,6 +14,28 @@ SkillScape is a full-stack AI career guidance application that helps users disco
 - Career and skill-gap overview with in-demand job examples
 - Protected roadmap and conversation APIs
 
+## Screenshots
+
+### Home
+
+![SkillScape Home](screenshots/home.png)
+
+### Login
+
+![SkillScape Login](screenshots/login.png)
+
+### Dashboard
+
+![SkillScape Dashboard](screenshots/dashboard.png)
+
+### AI Career Chat
+
+![SkillScape Chat](screenshots/chat.png)
+
+### Resume Analysis
+
+![SkillScape Resume Analysis](screenshots/chat-resume.png)
+
 ## Tech Stack
 
 ### Frontend
