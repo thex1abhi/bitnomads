@@ -11,7 +11,7 @@ import ChatArea from "./pages/ChatArea.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import { getToken } from "./features/auth";
 
-export const serverUrl = "http://localhost:8000"
+export const serverUrl = "https://bitnomads.onrender.com"
 
 const MainLayout = () => (
   <>

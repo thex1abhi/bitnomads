@@ -1,3 +1,5 @@
+Live Demo : https://bitnomads.vercel.app/
+
 # SkillScape
 
 SkillScape is a full-stack AI career guidance application that helps users discover skill gaps, compare them with target roles, analyze resumes and images, chat with an AI career assistant, and track personalized learning roadmaps.
